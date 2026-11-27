@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Marketing_Channel__c</fullName>
+    <description>Programme-wise attribution (req_programme-wise-attribution-report.md, 2026-11-18). One channel per lead, checked in order: META (Lead Source Meta Ads), LinkedIn (LinkedIn Ads), Google Ads, PW (Campaign Name filled and not "Website"), OW (everything else). Website forms fill Campaign Name with "Website", which is treated as no campaign.</description>
+    <externalId>false</externalId>
+    <formula>CASE( TEXT( LeadSource ),
+    &quot;Meta_Ads&quot;, &quot;META&quot;,
+    &quot;Meta Ads&quot;, &quot;META&quot;,
+    &quot;LinkedIn Ads&quot;, &quot;LinkedIn&quot;,
+    &quot;Linkdin Ads&quot;, &quot;LinkedIn&quot;,
+    &quot;Google_ads&quot;, &quot;Google Ads&quot;,
+    &quot;Google Ads&quot;, &quot;Google Ads&quot;,
+    IF( OR( ISBLANK( Campaign_Name__c ), LOWER( TRIM( Campaign_Name__c ) ) = &quot;website&quot; ), &quot;OW&quot;, &quot;PW&quot; )
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Marketing channel used in the programme-wise attribution reports: META, LinkedIn, Google Ads, PW (paid campaign) or OW (organic / other).</inlineHelpText>
+    <label>Marketing Channel</label>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
