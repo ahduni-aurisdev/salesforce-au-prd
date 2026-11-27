@@ -1,0 +1,566 @@
+﻿Type,Current Folder,Name,Id,Last Run / Admin View,Days,Used by dashboards,Decision
+Dashboard,Archive Dashboard,Lead Dashboard,01Z5g0000007Dn4EAE,,43,,KEEP
+Dashboard,Archive Dashboard,UG Lead Dashboard,01Z5g000000eZZ7EAM,2026-11-06,20,,KEEP
+Dashboard,Archive Dashboard,Opportunity Dashboards,01Z5g000000eZZHEA2,2026-11-05,170,,KEEP
+Dashboard,Archive Dashboard,Accounts Dashboard,01Z5g000000eZZREA2,,47,,KEEP
+Dashboard,Archive Dashboard,Account Dashboard,01Z5g000000eZaFEAU,2026-11-05,47,,KEEP
+Dashboard,Archive Dashboard,Adoption Dashboard,01Z5g000000eZj7EAE,2026-11-06,209,,KEEP
+Dashboard,CEO Dashboard,Lead Dashboard,01Z5g000000eZlwEAE,2026-11-06,20,,KEEP
+Dashboard,Lead Dashboard Executive Education,Exec  Ed Lead Dashboard,01Z5g000000ea8wEAA,2026-11-06,145,,KEEP
+Dashboard,Archive Dashboard,Lead Dashboard,01Z5g000000ea91EAA,2026-11-05,187,,KEEP
+Dashboard,Archive Dashboard,Masters Lead Dashboard,01Z5g000000uuVlEAI,2026-11-05,5,,KEEP
+Dashboard,Archive Dashboard,Lead Dashboard,01Z5g000000uuVqEAI,2026-11-06,5,,KEEP
+Dashboard,Archive Dashboard,Opportunity Dashboards,01Z5g000000uudfEAA,2026-11-06,141,,KEEP
+Dashboard,Archive Dashboard,Adoption Dashboard,01Z5g000001SbuyEAC,,209,,ARCHIVE
+Dashboard,Archive Dashboard,Company Performance Dashboard,01Z5g000001SbuzEAC,,604,,ARCHIVE
+Dashboard,NPSP Dashboards,Development Analysis,01Z5g000001Sbv0EAC,,986,,ARCHIVE
+Dashboard,NPSP Dashboards,Development Forecasting,01Z5g000001Sbv1EAC,,622,,ARCHIVE
+Dashboard,NPSP Dashboards,Giving Range Analysis,01Z5g000001Sbv2EAC,,1162,,ARCHIVE
+Dashboard,Archive Dashboard,NPSP Campaign ROI Analysis,01Z5g000001Sbv3EAC,,1162,,ARCHIVE
+Dashboard,Archive Dashboard,Lead Status wise count,01Z5g000001UhpiEAC,,,,ARCHIVE
+Dashboard,Archive Dashboard,Test Dashboard,01Z5g000001UhrFEAS,,695,,ARCHIVE
+Dashboard,Mcube,Call Details Analytics,01ZJ10000004RYiMAM,2026-11-06,14,,KEEP
+Dashboard,UG Dashboards - User Level,My Leads and Opportunties,01ZJ10000004TiYMAU,2026-11-06,7,,KEEP
+Dashboard,CEO Dashboard,Adoption Dashboard,01ZJ10000004TiiMAE,,0,,KEEP
+Dashboard,Graduation Dashboards,AMSOM  Lead Dashboard 2027,01ZJ10000004Tk5MAE,2026-11-06,5,,KEEP
+Dashboard,UG Dashboards - Top Level,Undergrad Lead Dashboard,01ZJ10000004TsFMAU,2026-11-06,5,,KEEP
+Dashboard,Graduation Dashboards,MTech Lead Dashboard,01ZJ10000004TsKMAU,2026-11-06,6,,KEEP
+Dashboard,PhD Dashboard,PhD Lead Dashboard,01ZJ10000004TsPMAU,2026-11-06,145,,KEEP
+Dashboard,Graduation Dashboards,AMSOM Opportunity Dashboard 2027,01ZJ10000004U6MMAU,2026-11-06,76,,KEEP
+Dashboard,Graduation Dashboards,MTech Opportunity Dashboard,01ZJ10000004U6RMAU,,300,,ARCHIVE
+Dashboard,PhD Dashboard,PhD Opportunity Dashboard,01ZJ10000004U6WMAU,,299,,ARCHIVE
+Dashboard,UG Dashboards - Top Level,Undergrad Opportunity Dashboard,01ZJ10000004U6bMAE,,141,,KEEP
+Dashboard,UG Dashboards - Top Level,Undergrade User Dashboard,01ZJ10000004U6gMAE,2026-11-06,304,,KEEP
+Dashboard,Stakeholder Reports,AMSOM Opportunity Dashboard,01Zfv000000BP7xEAG,2026-11-06,76,,KEEP
+Dashboard,Lead Dashboard Executive Education,Opportunity Dashboard - Executive Education,01Zfv000000CzqvEAC,,170,,KEEP
+Dashboard,Stakeholder Reports,Undergraduation Lead Dashboard,01Zfv000000D9lREAS,,5,,KEEP
+Dashboard,Stakeholder Reports,Undergraduation Opportunity Dashboard,01Zfv000000D9qHEAS,,43,,KEEP
+Dashboard,Stakeholder Reports,AMSOM Graduate Lead Dashboard,01Zfv000000DINJEA4,2026-09-24,5,,KEEP
+Dashboard,PhD Dashboard,Phd Lead Dashboard,01Zfv000000DP5REAW,,145,,KEEP
+Dashboard,Stakeholder Reports,User Logins & Activity,01Zfv000000FzxdEAC,,299,,ARCHIVE
+Dashboard,Stakeholder Reports,Opportunity Dashboard - Executive Education,01Zfv000000GMMLEA4,,170,,KEEP
+Dashboard,Stakeholder Reports,Executive Education Lead Dashboard,01Zfv000000GMNxEAO,,145,,KEEP
+Dashboard,Stakeholder Reports,PhD Lead Dashboard,01Zfv000000GMRBEA4,,145,,KEEP
+Dashboard,Stakeholder Reports,MTech Lead Dashboard,01Zfv000000GMUPEA4,,6,,KEEP
+Dashboard,Stakeholder Reports,MTech Opportunity Dashboard,01Zfv000000GMW1EAO,,145,,KEEP
+Dashboard,Stakeholder Reports,PhD Opportunity Dashboard,01Zfv000000GPbxEAG,,145,,KEEP
+Dashboard,Stakeholder Reports,CLeF Lead Dashboard,01Zfv000000GPiPEAW,,145,,KEEP
+Dashboard,Stakeholder Reports,Finance for Non-Finance Professionals Programme Dashboard,01Zfv000000GTndEAG,,286,,ARCHIVE
+Dashboard,Private Dashboards,UG Lead And Opportunity Dashboard,01Zfv000000VnkPEAS,,7,,LEAVE (private folder)
+Dashboard,Private Dashboards,Lead to Opportunity Funnel,01Zfv000000di61EAA,,93,,LEAVE (private folder)
+Dashboard,WhatsApp Dashboards,WhatsApp Engagement,01Zfv000001OL5xEAG,2026-10-22,15,,KEEP
+Dashboard,PRM Dashboards Winter ’24,Channel Sales,01Zfv000001Yy7dEAC,,,,ARCHIVE
+Dashboard,PRM Dashboards Spring ’24,Channel Marketing,01Zfv000001Yy7eEAC,,,,ARCHIVE
+Dashboard,PRM Dashboards Winter ’24,Channel Management Overview,01Zfv000001Yy7fEAC,,,,ARCHIVE
+Dashboard,Commincation,Communication – Marketing Attribution AdmY2027,01Zfv000001cEkXEAU,2026-11-06,-1,,KEEP (protected 2026-11-18)
+Report,Archive Report,Sample Flow Report: Screen Flows,00O5g00000Hic9SEAR,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: Closed Sales,00O5g00000Hic9TEAR,2023-09-06,1162,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Sales Pipeline by Stage,00O5g00000Hic9UEAR,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Open Cases By Priority,00O5g00000Hic9VEAR,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Open Deals,00O5g00000Hic9WEAR,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Pipeline By Close Month,00O5g00000Hic9XEAR,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Leads by Lead Source,00O5g00000Hic9YEAR,2024-07-15,849,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Top Accounts,00O5g00000Hic9ZEAR,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Solutions Added,00O5g00000Hic9aEAB,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Sales Leaderboard,00O5g00000Hic9bEAB,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Cases Status by Rep,00O5g00000Hic9cEAB,2023-09-06,1162,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Leads by Status,00O5g00000Hic9dEAB,2025-03-17,604,Archive Dashboard/Lead Dashboard; Archive Dashboard/Company Performance Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: Month to Date Trending,00O5g00000Hic9eEAB,2024-07-10,854,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: Pipeline History,00O5g00000Hic9fEAB,2023-05-14,1277,Archive Dashboard/Company Performance Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: # of Documents,00O5g00000Hic9gEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: # of Reports,00O5g00000Hic9hEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: Login Wall of Shame,00O5g00000Hic9iEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: # of Cases,00O5g00000Hic9jEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: # of Contacts,00O5g00000Hic9kEAB,2025-03-10,611,Archive Dashboard/Adoption Dashboard,ARCHIVE
+Report,Archive Report,Sample Report: # of Solutions,00O5g00000Hic9lEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: # of Leads,00O5g00000Hic9mEAB,2024-07-15,849,,ARCHIVE
+Report,Archive Report,Sample Report: Active Users,00O5g00000Hic9nEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: # of Tasks and Activities,00O5g00000Hic9oEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: Last Modified By,00O5g00000Hic9pEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: # of Opportunities,00O5g00000Hic9qEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: Custom Reports by User,00O5g00000Hic9rEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Report: # of Open Tasks,00O5g00000Hic9sEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: Login Leaderboard,00O5g00000Hic9tEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: Users Logged In,00O5g00000Hic9uEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: Completed Activities,00O5g00000Hic9vEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: # of Accounts,00O5g00000Hic9wEAB,2026-04-16,209,Archive Dashboard/Adoption Dashboard; Archive Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Sample Report: Document Library,00O5g00000Hic9xEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Individual Accounts by Account Type,00O5g00000Hic9yEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Individual Contacts by Account Type,00O5g00000Hic9zEAB,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Opportunities with Primary Contact Roles,00O5g00000HicA0EAJ,,,,ARCHIVE
+Report,Archive Report,Lapsed Members (Contacts),00O5g00000HicA1EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Current Members (Contacts),00O5g00000HicA2EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Engagement Plan Tasks,00O5g00000HicA3EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Memberships Over Time,00O5g00000HicA4EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,DASH: Campaign ROI Analysis,00O5g00000HicA5EAJ,2023-09-06,1162,Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis; Archive Dashboard/NPSP Campaign ROI Analysis,ARCHIVE
+Report,Archive Report,DASH: Delinquent Accounts,00O5g00000HicA6EAJ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Expected Payments Next 90 Days,00O5g00000HicA7EAJ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Giving Range Last Year,00O5g00000HicA8EAJ,2023-09-06,1162,NPSP Dashboards/Giving Range Analysis; NPSP Dashboards/Giving Range Analysis,ARCHIVE
+Report,Archive Report,DASH: Giving Range Two Years Ago,00O5g00000HicA9EAJ,2023-09-06,1162,NPSP Dashboards/Giving Range Analysis; NPSP Dashboards/Giving Range Analysis,ARCHIVE
+Report,Archive Report,DASH: Giving by GAU Last Three Years,00O5g00000HicAAEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: Giving by GAU This Year,00O5g00000HicABEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: Giving by Households This Year,00O5g00000HicACEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,DASH: Giving by Organizations This Year,00O5g00000HicADEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,DASH: Giving by Record Type Last Three Y,00O5g00000HicAEEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis; NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: Giving by Record Type This Year,00O5g00000HicAFEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis; NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: Household Gifts This Year,00O5g00000HicAGEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: LYBUNT Households,00O5g00000HicAHEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: LYBUNT Organizations,00O5g00000HicAIEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Most Recent Gifts This Year,00O5g00000HicAJEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: Opportunity Pipeline Stage/Month,00O5g00000HicAKEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Opportunity Pipeline by Campaign,00O5g00000HicALEAZ,2025-02-27,622,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Opportunity Pipeline by Stage,00O5g00000HicAMEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting; NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Organization Gifts This Year,00O5g00000HicANEAZ,2024-02-29,986,NPSP Dashboards/Development Analysis,ARCHIVE
+Report,Archive Report,DASH: Overdue Payments,00O5g00000HicAOEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: SYBUNT Households,00O5g00000HicAPEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: SYBUNT Organizations,00O5g00000HicAQEAZ,2023-09-06,1162,NPSP Dashboards/Development Forecasting,ARCHIVE
+Report,Archive Report,DASH: Giving Range This Year,00O5g00000HicAREAZ,2023-09-06,1162,NPSP Dashboards/Giving Range Analysis; NPSP Dashboards/Giving Range Analysis,ARCHIVE
+Report,Archive Report,Account LYBUNT,00O5g00000HicASEAZ,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Account SYBUNT,00O5g00000HicATEAZ,2026-10-30,12,,KEEP (run in last 6m)
+Report,Archive Report,Accounts by Best Gift Year,00O5g00000HicAUEAZ,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Campaign ROI Analysis,00O5g00000HicAVEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Closed/Won Opps by Household,00O5g00000HicAWEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,"Closed/Won Opps by Type, GAU, and FY",00O5g00000HicAXEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Closed/Won Opps by Type and Fiscal Year,00O5g00000HicAYEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Closed/Won Opps by Type and Payment,00O5g00000HicAZEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Contacts by Best Gift Year,00O5g00000HicAaEAJ,2023-11-07,1100,,ARCHIVE
+Report,Archive Report,Donation % Change This Year vs Last Year,00O5g00000HicAbEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Expected Opportunities,00O5g00000HicAcEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Expected Payments,00O5g00000HicAdEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,GAU Allocations & Payments,00O5g00000HicAeEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,General Accounting Units,00O5g00000HicAfEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Grants This Year,00O5g00000HicAgEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Lifetime Account Gift Ranges,00O5g00000HicAhEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Lifetime Account by Level,00O5g00000HicAiEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Month by Month Donation Comparison,00O5g00000HicAjEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Open Opportunities,00O5g00000HicAkEAJ,,,,ARCHIVE
+Report,Archive Report,Opportunities by Campaign Source,00O5g00000HicAlEAJ,,,,ARCHIVE
+Report,Archive Report,Opportunities with Unclaimed Matching,00O5g00000HicAmEAJ,,,,ARCHIVE
+Report,Archive Report,Opportunities by GAU Allocation,00O5g00000HicAnEAJ,,,,ARCHIVE
+Report,Archive Report,Opportunities with Payments,00O5g00000HicAoEAJ,,,,ARCHIVE
+Report,Archive Report,Paid Recurring Donations,00O5g00000HicApEAJ,,,,ARCHIVE
+Report,Archive Report,Tribute Opportunities,00O5g00000HicAqEAJ,,,,ARCHIVE
+Report,Archive Report,10% Increase Projection,00O5g00000HicArEAJ,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Contacts Without Accounts,00O5g00000HicAsEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Empty Household Accounts,00O5g00000HicAtEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Empty Household Objects,00O5g00000HicAuEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Opportunities without Payments,00O5g00000HicAvEAJ,,,,ARCHIVE
+Report,Archive Report,All Organizations,00O5g00000HicAwEAJ,2026-05-14,181,,ARCHIVE
+Report,Archive Report,All Contacts,00O5g00000HicAzEAJ,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,All Relationships,00O5g00000HicB0EAJ,2026-05-14,181,,ARCHIVE
+Report,Archive Report,New Members,00O5g00000HicB1EAJ,,,,ARCHIVE
+Report,Archive Report,New Renewals,00O5g00000HicB2EAJ,,,,ARCHIVE
+Report,Archive Report,Contact LYBUNT,00O5g00000HicB3EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Contact SYBUNT,00O5g00000HicB4EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Contacts with Giving Totals,00O5g00000HicB5EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Contacts with Soft Credits,00O5g00000HicB6EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Expected Overdue Payments,00O5g00000HicB7EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Households with Giving Totals,00O5g00000HicB8EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Prior Year Giving with Mailing Address,00O5g00000HicB9EAJ,,,,ARCHIVE
+Report,Archive Report,Top 25 Account Donors Lifetime,00O5g00000HicBAEAZ,,,,ARCHIVE
+Report,Archive Report,Top 25 Opportunities Lifetime,00O5g00000HicBBEAZ,,,,ARCHIVE
+Report,Archive Report,NPSP Campaign Household Mailing List V2,00O5g00000HicBCEAZ,,,,ARCHIVE
+Report,Archive Report,Leads with Education Details,00O5g00000J4rUqEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Sample Leads - Raja Jha,00O5g00000J4vWqEAJ,2024-12-16,695,Archive Dashboard/Test Dashboard,ARCHIVE
+Report,Archive Report,All Countries with ID,00O5g00000J4yXJEAZ,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,All Cities with ID,00O5g00000J4yXOEAZ,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Gujarat,00O5g00000J50A3EAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Gujarat 2024,00O5g00000J50A8EAJ,2024-06-27,867,,ARCHIVE
+Report,Archive Report,Rajasthan Unregistered Eligible,00O5g00000J50ADEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Maharashtra Unregistered Eligible 2024,00O5g00000J50AIEAZ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Educators List,00O5g00000J50ANEAZ,2024-11-18,723,,ARCHIVE
+Report,Archive Report,Madhya Pradesh Unregistered 2023,00O5g00000J50AcEAJ,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs with Clicks (for an Email Send),00O5g00000JFThTEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs with Clicks (for a Triggered Send),00O5g00000JFThUEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs Delivered (for an Email Send),00O5g00000JFThVEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs Delivered (for a Triggered Send),00O5g00000JFThWEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs without Clicks (for an Email Send),00O5g00000JFThXEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs without Clicks (for a Trig. Send),00O5g00000JFThYEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs Not Opened (for an Email Send),00O5g00000JFThZEAX,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs Not Opened (for a Triggered Send),00O5g00000JFThaEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs with Hard Bounces (for Email Send),00O5g00000JFThbEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs with Hard Bounces (for Trig. Send),00O5g00000JFThcEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs (for an Email Send),00O5g00000JFThdEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs (for a Triggered Send),00O5g00000JFTheEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs Opened (for an Email Send),00O5g00000JFThfEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs Opened (for a Triggered Send),00O5g00000JFThgEAH,2023-09-06,1162,,ARCHIVE
+Report,Marketing Cloud Admin,Outstanding Sends,00O5g00000JFThhEAH,2025-10-10,397,,ARCHIVE
+Report,Archive Report,IERs with Soft Bounces (for Email Send),00O5g00000JFThiEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,IERs with Soft Bounces (for Trig. Send),00O5g00000JFThjEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Campaign Performance over Time,00O5g00000JFThkEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Email Sends by User over Time,00O5g00000JFThlEAH,2023-09-06,1162,,ARCHIVE
+Report,Archive Report,Subscriber Engagement over Time,00O5g00000JFThmEAH,,,,ARCHIVE
+Report,Archive Report,Unengaged Subscribers over Time,00O5g00000JFThnEAH,,,,ARCHIVE
+Report,Archive Report,Recent Email Sending Summary,00O5g00000JFThoEAH,,,,ARCHIVE
+Report,Ahmedabad University Reports,Leads By Owner,00O5g00000JFzrJEAT,2024-12-16,695,,ARCHIVE
+Report,Ahmedabad University Reports,All States with ID,00O5g00000JFzyUEAT,2026-05-14,181,,ARCHIVE
+Report,Archive Report,State with Round Robin Users,00O5g00000JG027EAD,2023-05-11,1280,,ARCHIVE
+Report,Archive Report,Leads By Residential State,00O5g00000JG0BxEAL,2024-03-22,964,,ARCHIVE
+Report,Archive Report,Leads with Round Robin User,00O5g00000JG0I5EAL,2023-09-06,1162,,ARCHIVE
+Report,UG Reports Top Level,Leads Sourcewise 2025,00O5g00000JG0MYEA1,2025-03-10,611,,ARCHIVE
+Report,Archive Report,Leads By School State,00O5g00000JG0MgEAL,2024-03-07,979,,ARCHIVE
+Report,Archive Report,Today's Leads,00O5g00000JG0MlEAL,2024-11-20,721,,ARCHIVE
+Report,Archive Report,This Month Leads,00O5g00000JG0MmEAL,2025-03-17,604,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,This Quarter Leads,00O5g00000JG0MnEAL,2024-03-22,964,,ARCHIVE
+Report,Ahmedabad University Reports,Leads by Month,00O5g00000JG0MqEAL,2024-03-13,973,,ARCHIVE
+Report,Archive Report,Leads without State,00O5g00000JG0N5EAL,2025-03-17,604,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,All Users List,00O5g00000JG0ZGEA1,2026-05-14,181,,ARCHIVE
+Report,Archive Report,Data Upload Leads,00O5g00000JG0ZLEA1,2024-02-21,994,,ARCHIVE
+Report,Archive Report,All Program List,00O5g00000JG0pYEAT,2026-05-14,181,,ARCHIVE
+Report,Archive Report,Test,00O5g00000JG0rjEAD,2026-09-22,50,,KEEP (run in last 6m)
+Report,Archive Report,All Open & Completed Activities,00O5g00000JG0roEAD,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Sample Report: Orchestration Runs,00O5g00000KTv60EAD,,,,ARCHIVE
+Report,Archive Report,Sample Report: Orchestration Stage Runs,00O5g00000KTv61EAD,,,,ARCHIVE
+Report,Archive Report,Sample Report: Orchestration Step Runs,00O5g00000KTv62EAD,,,,ARCHIVE
+Report,Archive Report,Sample Report: Orchestration Work Items,00O5g00000KTv63EAD,,,,ARCHIVE
+Report,Archive Report,Sample Report: Orchestration Run Logs,00O5g00000KTv64EAD,,,,ARCHIVE
+Report,Archive Report,Close Opportunity This Week,00O5g00000KU8ZAEA1,2024-06-27,867,,ARCHIVE
+Report,Archive Report,Completed Current Month Tasks,00O5g00000KU8ZBEA1,2024-07-10,854,,ARCHIVE
+Report,Archive Report,Due Tasks,00O5g00000KU8ZCEA1,2024-06-27,867,Archive Dashboard/Accounts Dashboard; Archive Dashboard/Account Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Loss Opportunity,00O5g00000KU8ZDEA1,2025-10-31,376,Archive Dashboard/Opportunity Dashboards; Archive Dashboard/Opportunity Dashboards,KEEP (feeds active dashboard)
+Report,Archive Report,Quarters Wise Opportunity,00O5g00000KU8ZEEA1,,,,ARCHIVE
+Report,Archive Report,User Wise Monthly Opportunity,00O5g00000KU8ZFEA1,,,,ARCHIVE
+Report,Executive Education Reports,Stage Wise Opportunity,00O5g00000KU8ZGEA1,2026-05-25,170,Archive Dashboard/Opportunity Dashboards; Archive Dashboard/Opportunity Dashboards; Lead Dashboard Executive Education/Opportunity Dashboard - Executive Education; Stakeholder Reports/Opportunity Dashboard - Executive Education,KEEP (feeds active dashboard)
+Report,Archive Report,User Wise Weekly Opportunity,00O5g00000KU8ZHEA1,,,,ARCHIVE
+Report,Archive Report,User Wise Account Monthly Report,00O5g00000KU8ZIEA1,,,,ARCHIVE
+Report,Archive Report,User Wise Account Weekly Report,00O5g00000KU8ZJEA1,2026-07-07,127,Archive Dashboard/Accounts Dashboard; Archive Dashboard/Account Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,User Wise Opportunity,00O5g00000KU8ZKEA1,2024-02-29,986,,ARCHIVE
+Report,Executive Education & CDC Reports,Overdue Tasks,00O5g00000KU8ZLEA1,2026-07-07,127,Archive Dashboard/Accounts Dashboard; Archive Dashboard/Account Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Won Opportunity,00O5g00000KU8ZMEA1,2025-10-31,376,Archive Dashboard/Opportunity Dashboards; Archive Dashboard/Opportunity Dashboards,KEEP (feeds active dashboard)
+Report,Archive Report,Zone Wise Account,00O5g00000KU8ZNEA1,2026-07-07,127,Archive Dashboard/Accounts Dashboard; Archive Dashboard/Account Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Account Type (Current Year) Report,00O5g00000KU8acEAD,2026-09-25,47,Archive Dashboard/Accounts Dashboard; Archive Dashboard/Account Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Account Wise Opportunity,00O5g00000KU8ahEAD,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Account Wise Task,00O5g00000KU8aiEAD,2026-09-25,47,Archive Dashboard/Account Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads by Program Intrested,00O5g00000KU9rGEAT,2024-05-14,911,,ARCHIVE
+Report,Archive Report,Leads by Source,00O5g00000KU9rHEAT,,,,ARCHIVE
+Report,Archive Report,Leads by Status,00O5g00000KU9rIEAT,2025-03-17,604,,ARCHIVE
+Report,Archive Report,School Wise Counsellor,00O5g00000KU9rJEAT,,,,ARCHIVE
+Report,Archive Report,School Wise Educator Counsellor,00O5g00000KU9rKEAT,,,,ARCHIVE
+Report,Archive Report,School Wise Educator,00O5g00000KU9rLEAT,,,,ARCHIVE
+Report,Archive Report,Schools By City,00O5g00000KU9rMEAT,,,,ARCHIVE
+Report,Archive Report,Schools By State,00O5g00000KU9rNEAT,,,,ARCHIVE
+Report,Archive Report,Total Student Offer Declined,00O5g00000KU9rOEAT,,,,ARCHIVE
+Report,Archive Report,Total Student Offer Accepted,00O5g00000KU9rPEAT,,,,ARCHIVE
+Report,Archive Report,Leads By Boards,00O5g00000KU9rQEAT,,,,ARCHIVE
+Report,UG Reports Top Level,Leads By City,00O5g00000KU9rREAT,2026-10-22,20,Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads By Country,00O5g00000KU9rSEAT,2026-09-29,43,Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads By Owner,00O5g00000KU9rTEAT,2026-09-29,43,Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By Program Interested,00O5g00000KU9rUEAT,2026-09-29,43,Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By Schools,00O5g00000KU9rVEAT,2025-02-12,637,,ARCHIVE
+Report,Archive Report,Leads By Source & Status,00O5g00000KU9rWEAT,2026-09-29,43,Archive Dashboard/UG Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By State,00O5g00000KU9rXEAT,2026-09-29,43,Archive Dashboard/Lead Dashboard; Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By Status,00O5g00000KU9rYEAT,2026-10-16,26,Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads By User Activity,00O5g00000KU9rZEAT,,,,ARCHIVE
+Report,UG Reports Top Level,Leads by Source,00O5g00000KUAG6EAP,2026-09-29,43,Archive Dashboard/UG Lead Dashboard; CEO Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Today's Leads,00O5g00000KUAGBEA5,2024-03-13,973,,ARCHIVE
+Report,Archive Report,Lead Conversion Ratio,00O5g00000KUDHcEAP,2025-04-15,575,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Lead Reports,Leads By City,00O5g00000KUDHdEAP,2025-08-21,447,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Lead Reports,Leads By Country,00O5g00000KUDHeEAP,2025-04-15,575,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Lead Reports,Leads By Source - Exec ed,00O5g00000KUDHfEAP,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard; Lead Dashboard Executive Education/Exec  Ed Lead Dashboard; Archive Dashboard/Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By State,00O5g00000KUDHgEAP,2025-04-15,575,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Lead Reports,Leads By Status - Exec Ed,00O5g00000KUDHhEAP,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Lead Reports,Leads by Program Intrested,00O5g00000KUDHiEAP,2025-10-10,397,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Open Tasks,00O5g00000KYPo7EAH,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Lead Conversion Ratio,00O5g00000KYPo8EAH,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Lead History Report,00O5g00000KYPo9EAH,,,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By City,00O5g00000KYPoAEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By Country,00O5g00000KYPoBEAX,2026-08-27,76,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By Owner,00O5g00000KYPoCEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By Preferred Program,00O5g00000KYPoDEAX,2024-12-13,698,Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By Source,00O5g00000KYPoEEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By State,00O5g00000KYPoFEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Leads By Status,00O5g00000KYPoGEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By User Activity,00O5g00000KYPoHEAX,2026-08-27,76,,KEEP (run in last 6m)
+Report,Archive Report,Not Contacted Leads,00O5g00000KYPoIEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Masters Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Overdue Tasks,00O5g00000KYPoJEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard; Archive Dashboard/Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Registered - Not Interested,00O5g00000KYPoKEAX,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard,KEEP (feeds active dashboard)
+Report,Archive Report,Activities by Sales Rep on Accounts,00O5g00000KYRFVEA5,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Activities on My Team's Opportunities,00O5g00000KYRFWEA5,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Activities with Insights by Opportunity,00O5g00000KYRFXEA5,2026-09-25,47,,KEEP (run in last 6m)
+Report,Archive Report,Emails on My Team's Open Opportunities,00O5g00000KYRFYEA5,2024-06-27,867,,ARCHIVE
+Report,Archive Report,Opportunities with Objections,00O5g00000KYRFZEA5,2024-07-15,849,,ARCHIVE
+Report,Archive Report,Opportunities with Requests Made,00O5g00000KYRFaEAP,2024-06-28,866,,ARCHIVE
+Report,Archive Report,New Contacts & Accounts Report,00OJ1000000JPz4MAG,2024-07-25,839,,ARCHIVE
+Report,Archive Report,Account Wise Opportunity (Open),00OJ1000000JSGhMAO,2026-10-30,12,,KEEP (run in last 6m)
+Report,Archive Report,Contacts & Reports July 24,00OJ1000000JZ3DMAW,2024-07-25,839,,ARCHIVE
+Report,Archive Report,Copy of Leads by Status,00OJ1000000Jd0JMAS,2024-08-12,821,,ARCHIVE
+Report,Masters Folder,AMSOM All Master's Opportunities,00OJ1000000JkoHMAS,2026-08-26,77,,KEEP (run in last 6m)
+Report,Masters Folder,Programme-wise lead count,00OJ1000000JlydMAC,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard,KEEP (feeds active dashboard)
+Report,Masters Folder,Programme-wise App Starts,00OJ1000000JlyiMAC,2026-11-06,5,Archive Dashboard/Masters Lead Dashboard,KEEP (feeds active dashboard)
+Report,Call Details,Overall Call Details Report,00OJ1000000JmUFMA0,2026-08-26,77,Mcube/Call Details Analytics; Mcube/Call Details Analytics,KEEP (feeds active dashboard)
+Report,Call Details,Month Wise Overall Call Details Report,00OJ1000000JmUUMA0,2026-08-26,77,Mcube/Call Details Analytics; Mcube/Call Details Analytics,KEEP (feeds active dashboard)
+Report,Call Details,Current Month Wise Overall Call Details,00OJ1000000JmUZMA0,2026-03-19,237,Mcube/Call Details Analytics; Mcube/Call Details Analytics; Mcube/Call Details Analytics; Mcube/Call Details Analytics,KEEP (feeds active dashboard)
+Report,Call Details,Yesterday's Missed Calls,00OJ1000000JmVSMA0,2026-10-28,14,Mcube/Call Details Analytics,KEEP (feeds active dashboard)
+Report,Call Details,Today's Call Details,00OJ1000000JmVXMA0,2026-10-28,14,Mcube/Call Details Analytics; Mcube/Call Details Analytics; Mcube/Call Details Analytics; Mcube/Call Details Analytics; Mcube/Call Details Analytics,KEEP (feeds active dashboard)
+Report,PhD Reports,PhD Lead Report,00OJ1000000JozeMAC,2025-12-12,334,,ARCHIVE
+Report,Archive Report,Copy of Programme-wise lead count,00OJ1000000JqMKMA0,2024-10-26,746,,ARCHIVE
+Report,UG Reports,Duplicate Lead Records of Undergradution,00OJ1000000Jud5MAC,2026-09-25,47,,KEEP (run in last 6m)
+Report,UG Reports Top Level,Opportunities By Status - UG,00OJ1000000JygNMAS,2026-06-23,141,Archive Dashboard/Opportunity Dashboards; UG Dashboards - Top Level/Undergrad Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,UG Leads By Status,00OJ1000000JypjMAC,2025-10-15,392,,ARCHIVE
+Report,Masters Folder,Duplicates Lead Report Of Masters,00OJ1000000JzNqMAK,2026-08-26,77,,KEEP (run in last 6m)
+Report,Masters Folder,AMSOM Masters Google Ads Report,00OJ1000000K6lbMAC,2026-08-26,77,,KEEP (run in last 6m)
+Report,UG Reports - User Level,My Leads with Status and Lead Source,00OJ1000000K9oiMAC,2026-11-04,7,UG Dashboards - User Level/My Leads and Opportunties,KEEP (feeds active dashboard)
+Report,UG Reports - User Level,My Leads with Status,00OJ1000000K9ojMAC,2026-11-04,7,UG Dashboards - User Level/My Leads and Opportunties; Private Dashboards/UG Lead And Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports - User Level,My Opportunities Stage Wise,00OJ1000000K9okMAC,2026-11-04,7,UG Dashboards - User Level/My Leads and Opportunties,KEEP (feeds active dashboard)
+Report,CEO Reports,Active Users,00OJ1000000K9pqMAC,2026-11-11,0,CEO Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,CEO Reports,Longest Time Since Last Login,00OJ1000000K9pvMAC,2025-12-04,342,CEO Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,CEO Reports,Top Login Last 7 Days,00OJ1000000K9q0MAC,2025-05-07,553,CEO Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,CEO Reports,All Users List,00OJ1000000K9uMMAS,2026-11-11,0,CEO Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,CEO Reports,All Users List Department Wise,00OJ1000000K9yOMAS,2026-11-11,0,CEO Dashboard/Adoption Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads By Source - UG,00OJ1000000K9ysMAC,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By Source - MBA,00OJ1000000K9yxMAC,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads By Stages - UG,00OJ1000000K9z2MAC,2026-11-06,5,UG Dashboards - Top Level/Undergrad Lead Dashboard; UG Dashboards - Top Level/Undergrad Lead Dashboard; Stakeholder Reports/Undergraduation Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By Stages - MBA,00OJ1000000K9z7MAC,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027; Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads touched in last 7 days - AMSOM,00OJ1000000K9zCMAS,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads touched in last 7 days - UG,00OJ1000000KABhMAO,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads Touched In Last 7to15 Days - UG,00OJ1000000KABmMAO,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads Touched In Last 7to15 Days - AMSOM,00OJ1000000KABnMAO,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads Touched In 30 DAYS AGO -AMSOM,00OJ1000000KABrMAO,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By States - MBA,00OJ1000000KAC1MAO,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Lead Conversion Ratio - Masters AMSOM,00OJ1000000KAC6MAO,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027; Stakeholder Reports/AMSOM Graduate Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Lost Leads Ratio -MBA,00OJ1000000KACaMAO,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,Masters Folder,AURIS App Starts,00OJ1000000KB9cMAG,2025-03-28,593,,ARCHIVE
+Report,Graduate Reports,Opportunities By Stages - AMSOM,00OJ1000000KBXoMAO,2026-08-27,76,Graduation Dashboards/AMSOM Opportunity Dashboard 2027; Graduation Dashboards/AMSOM Opportunity Dashboard 2027,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads Touched In 30 Days & Beyond - UG,00OJ1000000KBZkMAO,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads By States - UG,00OJ1000000KBa4MAG,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Lead Conversion Ratio - UG,00OJ1000000KBa9MAG,2026-11-06,5,UG Dashboards - Top Level/Undergrad Lead Dashboard; Stakeholder Reports/Undergraduation Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Lost Leads Ratio - UG,00OJ1000000KBaEMAW,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads Touched In Last 15to30 Day - MTech,00OJ1000000KBaFMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By Source - MTech,00OJ1000000KBaOMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By States - MTech,00OJ1000000KBaPMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads By Stages - MTech,00OJ1000000KBaTMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard; Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads touched in last 7 days - MTech,00OJ1000000KBaYMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Lead Conversion Ratio - MTech,00OJ1000000KBaZMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard; Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Lost Leads Ratio - MTech,00OJ1000000KBadMAG,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opportunities By Stages - MTech,00OJ1000000KBaiMAG,2026-01-15,300,Graduation Dashboards/MTech Opportunity Dashboard,ARCHIVE
+Report,Graduate Reports,Leads Touched In Last 7to15 Days - MTech,00OJ1000000KBasMAG,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads By Source - PhD,00OJ1000000KBb7MAG,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/Phd Lead Dashboard; PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads By Status - PhD,00OJ1000000KBbWMAW,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads touched in last 7 days - PhD,00OJ1000000KBblMAG,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads Touched In Last 7to15 Days - PhD,00OJ1000000KBbqMAG,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads Touched In 30 Days & Beyond - PhD,00OJ1000000KBbrMAG,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads By States - PhD,00OJ1000000KBc0MAG,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Lead Conversion Ratio - PhD,00OJ1000000KBc5MAG,2026-06-19,145,PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/Phd Lead Dashboard; Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Lost Leads Ratio - PhD,00OJ1000000KBcAMAW,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Opportunities By Stages - PhD,00OJ1000000KBceMAG,2026-01-12,303,PhD Dashboard/PhD Opportunity Dashboard; PhD Dashboard/PhD Opportunity Dashboard,ARCHIVE
+Report,UG Reports - User Level,My Leads City Wise,00OJ1000000KCPWMA4,2026-11-04,7,UG Dashboards - User Level/My Leads and Opportunties,KEEP (feeds active dashboard)
+Report,UG Reports - User Level,My Leads State Wise,00OJ1000000KCPbMAO,2026-11-04,7,UG Dashboards - User Level/My Leads and Opportunties,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads Touched In Last 15to30 Days -AMSOM,00OJ1000000KEPOMA4,2026-11-06,5,Graduation Dashboards/AMSOM  Lead Dashboard 2027,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Leads Touched In Last 15to30 Days - UG,00OJ1000000KEplMAG,2026-09-29,43,UG Dashboards - Top Level/Undergrad Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Leads Touched In 30 Days & Beyond -Mtech,00OJ1000000KEqKMAW,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Reports,Leads Touched In Last 15to30 Days - PhD,00OJ1000000KEqPMAW,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opp touched in last 7 days - AMSOM,00OJ1000000KEqjMAG,2026-08-27,76,Graduation Dashboards/AMSOM Opportunity Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opp Touched In Last 7to15 Days - AMSOM,00OJ1000000KEqtMAG,2026-08-27,76,Graduation Dashboards/AMSOM Opportunity Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opp Touched In Last 15to30 Days - AMSOM,00OJ1000000KEqyMAG,2026-08-27,76,Graduation Dashboards/AMSOM Opportunity Dashboard 2027,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opp Touched In 30 Days & Beyond -AMSOM,00OJ1000000KEr3MAG,2026-08-27,76,Graduation Dashboards/AMSOM Opportunity Dashboard 2027,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Opp touched in last 7 days - UG,00OJ1000000KEr8MAG,2026-06-23,141,UG Dashboards - Top Level/Undergrad Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Opp In Last 7 to 15 Days - UG,00OJ1000000KErIMAW,2026-06-23,141,UG Dashboards - Top Level/Undergrad Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opp touched in last 7 days - MTech,00OJ1000000KErJMAW,2026-01-12,303,Graduation Dashboards/MTech Opportunity Dashboard,ARCHIVE
+Report,Graduate Reports,Opp Touched In Last 15to30 Days - MTech,00OJ1000000KErKMAW,2026-01-12,303,Graduation Dashboards/MTech Opportunity Dashboard,ARCHIVE
+Report,UG Reports Top Level,Opp Touched In Last 15 to 30 Days - UG,00OJ1000000KErNMAW,2026-06-23,141,UG Dashboards - Top Level/Undergrad Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Opp Touched In 30 Days & Beyond - UG,00OJ1000000KErOMAW,2026-06-23,141,UG Dashboards - Top Level/Undergrad Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Opp Touched In 30 Days & Beyond -MTech,00OJ1000000KErPMAW,2026-01-12,303,Graduation Dashboards/MTech Opportunity Dashboard,ARCHIVE
+Report,Graduate Reports,Opp Touched In Last 7to15 Days - MTech,00OJ1000000KErSMAW,2026-01-12,303,Graduation Dashboards/MTech Opportunity Dashboard,ARCHIVE
+Report,PhD Reports,Opp Touched in last 7 days - PhD,00OJ1000000KErXMAW,2026-01-16,299,PhD Dashboard/PhD Opportunity Dashboard,ARCHIVE
+Report,PhD Reports,Opp Touched In Last 7 to15 Days - PhD,00OJ1000000KErcMAG,2026-01-12,303,PhD Dashboard/PhD Opportunity Dashboard,ARCHIVE
+Report,PhD Reports,Opp Touched In Last 15 to 30 Days - PhD,00OJ1000000KErhMAG,2026-01-12,303,PhD Dashboard/PhD Opportunity Dashboard,ARCHIVE
+Report,PhD Reports,Opp Touched In 30 Days & Beyond - PhD,00OJ1000000KEriMAG,2026-01-12,303,PhD Dashboard/PhD Opportunity Dashboard,ARCHIVE
+Report,Executive Education Reports,Opp Touched in last 7 days - Exec,00OJ1000000KErjMAG,2026-05-25,170,Lead Dashboard Executive Education/Opportunity Dashboard - Executive Education; Stakeholder Reports/Opportunity Dashboard - Executive Education,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Opp Touched In Last 7 to15 Days - Exec,00OJ1000000KErkMAG,2026-05-25,170,Lead Dashboard Executive Education/Opportunity Dashboard - Executive Education; Stakeholder Reports/Opportunity Dashboard - Executive Education,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Opp Touched In Last 15 to 30 Days -Exec,00OJ1000000KErmMAG,2026-05-25,170,Lead Dashboard Executive Education/Opportunity Dashboard - Executive Education; Stakeholder Reports/Opportunity Dashboard - Executive Education,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Opp Touched In 30 Days & Beyond - Exec,00OJ1000000KErrMAG,2026-05-25,170,Lead Dashboard Executive Education/Opportunity Dashboard - Executive Education; Stakeholder Reports/Opportunity Dashboard - Executive Education,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Leads touched in last 7 days - Exec,00OJ1000000KErwMAG,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Leads Touched In Last 15to30 Days - Exec,00OJ1000000KErxMAG,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Leads Touched In Last 7to15 Days - Exec,00OJ1000000KEs1MAG,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Leads Touched before 30 Days,00OJ1000000KEs6MAG,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Reports Top Level,Undergrade User Login Report,00OJ1000000KEsLMAW,2026-01-11,304,UG Dashboards - Top Level/Undergrade User Dashboard,KEEP (feeds active dashboard)
+Report,Masters Folder,AMSOM Meta Ads 2025,00OJ1000000KFZ5MAO,2026-08-26,77,,KEEP (run in last 6m)
+Report,Private Reports,New Leads Report - Meta,00Ofv000003NLy9EAG,2025-09-29,408,,LEAVE (private folder)
+Report,Graduate Reports,Leads Touched within last 7 days,00Ofv000005tPFqEAM,2026-08-27,76,,KEEP (run in last 6m)
+Report,Graduate Reports,AMSOM Leads with Activities Report,00Ofv000006KMsFEAW,2026-08-27,76,,KEEP (run in last 6m)
+Report,Marketing Campaign Reports,PHD leads with Activities,00Ofv000006T9nuEAC,2025-11-28,348,,ARCHIVE
+Report,Marketing Campaign Reports,Grow Leads with Activities Report,00Ofv000006TKeSEAW,2025-11-04,372,,ARCHIVE
+Report,Daily Reports,Daily Report PHD Leads,00Ofv000007J3ayEAC,2026-03-09,247,,ARCHIVE
+Report,Daily Reports,Daily Report - Masters,00Ofv000007J78IEAS,2026-03-12,244,,ARCHIVE
+Report,Daily Reports,UG Daily Report,00Ofv000007JAsaEAG,2026-03-09,247,,ARCHIVE
+Report,Daily Reports,UG - Opportunity,00Ofv000007nuwHEAQ,2026-03-09,247,,ARCHIVE
+Report,Daily Reports,Daily report-Mtech,00Ofv000007sp86EAA,2026-03-09,247,,ARCHIVE
+Report,Daily Reports,Mtech Opportunities,00Ofv000007sx2REAQ,2026-03-09,247,,ARCHIVE
+Report,Usage Reports,User Last Login - Masters,00Ofv000008z6xDEAQ,2026-01-11,304,Stakeholder Reports/User Logins & Activity,ARCHIVE
+Report,Usage Reports,User Last Login - UG,00Ofv000008zIgQEAU,2026-01-16,299,Stakeholder Reports/User Logins & Activity,ARCHIVE
+Report,Usage Reports,User Last Login - Mtech,00Ofv000008zUmHEAU,2026-01-16,299,Stakeholder Reports/User Logins & Activity,ARCHIVE
+Report,UG Dashboard Reports,Leads By Source - UG,00Ofv000009DHHIEA4,2026-10-21,21,Stakeholder Reports/Undergraduation Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Dashboard Reports,Leads By Stages - UG,00Ofv000009EljVEAS,2026-09-29,43,,KEEP (run in last 6m)
+Report,UG Dashboard Reports,Opp Touched In 30 Days & Beyond,00Ofv000009Ep8pEAC,2026-10-23,19,,KEEP (run in last 6m)
+Report,UG Dashboard Reports,Lost Leads Ratio - UG,00Ofv000009EpqKEAS,2026-09-29,43,,KEEP (run in last 6m)
+Report,UG Dashboard Reports,Leads By Stages - UG,00Ofv000009Ezo4EAC,2026-01-15,300,,ARCHIVE
+Report,UG Dashboard Reports,Leads By States - UG,00Ofv000009F6uLEAS,2026-01-12,303,,ARCHIVE
+Report,UG Dashboard Reports,Opp Touched In Last 15 to 30 Day,00Ofv000009F8eQEAS,2026-01-15,300,,ARCHIVE
+Report,UG Dashboard Reports,Opportunities By Status - UG,00Ofv000009F9c8EAC,2026-09-29,43,Stakeholder Reports/Undergraduation Opportunity Dashboard; Stakeholder Reports/Undergraduation Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Dashboard Reports,Leads By Stages - UG,00Ofv000009FCYLEA4,2025-12-15,331,,ARCHIVE
+Report,UG Dashboard Reports,Leads By States - UG,00Ofv000009FG2TEAW,2026-11-06,5,Stakeholder Reports/Undergraduation Lead Dashboard; Stakeholder Reports/Undergraduation Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Dashboard Reports,Opportunities generated in last 7 days,00Ofv000009FJ1yEAG,2026-07-07,127,Stakeholder Reports/Undergraduation Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Dashboard Reports,Opp In Last 7 to 15 Days - UG,00Ofv000009FJUzEAO,2026-01-15,300,,ARCHIVE
+Report,Executive Education Reports,Lead Conversion Ratio - Executive Educa,00Ofv000009GgPdEAK,2026-06-19,145,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard; Stakeholder Reports/Executive Education Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Lead by Sources - AMSOM Graduate,00Ofv000009Nd0NEAS,2026-08-27,76,Stakeholder Reports/AMSOM Graduate Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Leads touched 30 Days Ago,00Ofv000009PV6kEAG,2026-08-27,76,,KEEP (run in last 6m)
+Report,AMSOM Graduate Dashboard Reports,Leads touched in Last 15 to 30 Days,00Ofv000009PccqEAC,2026-08-27,76,,KEEP (run in last 6m)
+Report,AMSOM Graduate Dashboard Reports,Lead by Status - AMSOM Graduate,00Ofv000009PeGPEA0,2026-09-17,55,Stakeholder Reports/AMSOM Graduate Lead Dashboard; Stakeholder Reports/AMSOM Graduate Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Leads generated in Last 7 Days -AMSOM,00Ofv000009PflxEAC,2026-08-26,77,Stakeholder Reports/AMSOM Graduate Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Leads by Programme,00Ofv000009PjCrEAK,2026-08-27,76,Stakeholder Reports/AMSOM Graduate Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Total Leads Touched - AMSOM Graduate,00Ofv000009ZVdIEAW,2026-08-27,76,,KEEP (run in last 6m)
+Report,PHD Dashboard Reports,Leads Touched In Last 7 to 15 Days,00Ofv000009ZX43EAG,2026-01-15,300,PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PHD Dashboard Reports,Leads Touched Before 30 DAYS,00Ofv000009Zb9FEAS,2026-01-15,300,PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PHD Dashboard Reports,Leads Touched In Last 7 Days- PhD,00Ofv000009ZcBkEAK,2026-01-15,300,PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PHD Dashboard Reports,Total Leads with Activity by Team - PhD,00Ofv000009ZhGHEA0,2026-04-19,206,PhD Dashboard/PhD Lead Dashboard; PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,PHD Dashboard Reports,Leads Touched In Last 15 to 30 Days,00Ofv000009Zn2HEAS,2026-01-15,300,PhD Dashboard/Phd Lead Dashboard,KEEP (feeds active dashboard)
+Report,Graduate Reports,Total Leads Touched - Mtech,00Ofv000009lKNwEAM,2026-11-05,6,Graduation Dashboards/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,UG Dashboard Reports,Total Leads touched,00Ofv000009la7iEAA,2025-12-16,330,,ARCHIVE
+Report,UG Dashboard Reports,Leads touched in last 15 to 30 DAYS - U,00Ofv000009lbYQEAY,2025-12-16,330,,ARCHIVE
+Report,UG Reports Top Level,Total Leads Touched - Undergraduation,00Ofv000009lgoFEAQ,2025-12-15,331,,ARCHIVE
+Report,UG Dashboard Reports,Leads touched in last 7 Days-Undergrad,00Ofv000009ligMEAQ,2025-12-16,330,,ARCHIVE
+Report,UG Dashboard Reports,Leads touched in last 7 to 15 Days-Und,00Ofv000009lkILEAY,2025-12-16,330,,ARCHIVE
+Report,UG Dashboard Reports,Leads touched before 30 DAYS,00Ofv000009lkTdEAI,2025-12-16,330,,ARCHIVE
+Report,Executive Education Reports,Total Leads Touched,00Ofv000009msVeEAI,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Reports,Leads touched in last 7 days,00Ofv000009nEfoEAE,2026-01-15,300,,ARCHIVE
+Report,Executive Education Reports,Leads by Programme,00Ofv00000BaoWKEAZ,2026-05-08,187,Lead Dashboard Executive Education/Exec  Ed Lead Dashboard; Lead Dashboard Executive Education/Exec  Ed Lead Dashboard,KEEP (feeds active dashboard)
+Report,Usage Reports,User Last Login - Executive Education,00Ofv00000BjCtJEAV,2026-01-11,304,Stakeholder Reports/User Logins & Activity,ARCHIVE
+Report,Usage Reports,User Last Login - CLeF,00Ofv00000BjJhoEAF,2026-01-11,304,Stakeholder Reports/User Logins & Activity,ARCHIVE
+Report,Usage Reports,User Last Login - Phd,00Ofv00000BjRXJEA3,2026-01-16,299,Stakeholder Reports/User Logins & Activity,ARCHIVE
+Report,Usage Reports,User Last Login - Non Admission,00Ofv00000BjTUEEA3,2026-01-11,304,,ARCHIVE
+Report,Daily Reports,CLeF,00Ofv00000C0OpvEAF,2026-01-15,300,,ARCHIVE
+Report,AMSOM Graduate Dashboard Reports,Lead Conversion Ratio,00Ofv00000C2uItEAJ,2026-08-27,76,,KEEP (run in last 6m)
+Report,UG Dashboard Reports,Opportunities by Owner,00Ofv00000C2zldEAB,2026-07-07,127,Stakeholder Reports/Undergraduation Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Lead by Status,00Ofv00000C301ZEAR,2026-06-19,145,Stakeholder Reports/Executive Education Lead Dashboard; Stakeholder Reports/Executive Education Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Total Leads,00Ofv00000C30UVEAZ,2026-06-19,145,Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,AMSOM Opportunities,00Ofv00000C3530EAB,2026-08-27,76,Stakeholder Reports/AMSOM Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Opportunities generated in last 7 days,00Ofv00000C37kYEAR,2026-06-19,145,Stakeholder Reports/MTech Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,AMSOM Opportunities - Last 7 Days,00Ofv00000C39l6EAB,2026-08-27,76,Stakeholder Reports/AMSOM Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,UG Dashboard Reports,Leads generated in last 7 days,00Ofv00000C3DqEEAV,2026-11-06,5,Stakeholder Reports/Undergraduation Lead Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Opportunities By Stages,00Ofv00000C3EJBEA3,2026-08-27,76,Stakeholder Reports/AMSOM Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Lead Convertion- AMSOM Masters,00Ofv00000C3ExTEAV,2026-08-27,76,,KEEP (run in last 6m)
+Report,MTech Dashboard,Total Leads Admission Year 2026,00Ofv00000C3FjvEAF,2026-06-19,145,Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Leads generated in last 7 days,00Ofv00000C3OFGEA3,2026-06-19,145,Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Total Leads,00Ofv00000C3OiIEAV,2026-01-16,299,,ARCHIVE
+Report,AMSOM Graduate Dashboard Reports,Opportunities By Programmes,00Ofv00000C3T1mEAF,2026-08-27,76,Stakeholder Reports/AMSOM Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Leads By Status,00Ofv00000C3TLGEA3,2026-06-19,145,Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Leads By Programme,00Ofv00000C3UsVEAV,2026-06-19,145,Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Leads By Sources,00Ofv00000C3WKpEAN,2026-06-19,145,Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Leads By States,00Ofv00000C3WSzEAN,2026-06-19,145,Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Lead by Status,00Ofv00000C3WsYEAV,2026-06-19,145,Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Leads generated in last 7 days,00Ofv00000C3XTiEAN,2026-06-19,145,Stakeholder Reports/Executive Education Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Leads by Programme,00Ofv00000C3XlREAV,2026-06-19,145,Stakeholder Reports/Executive Education Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Leads generated in last 7 days,00Ofv00000C3Y6MEAV,2026-06-19,145,Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Lead by Sources,00Ofv00000C3ZC1EAN,2026-06-19,145,Stakeholder Reports/Executive Education Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Total Opportunities,00Ofv00000C3b4HEAR,2026-06-19,145,Stakeholder Reports/MTech Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Opportunities By Stages - MTech,00Ofv00000C3cEmEAJ,2026-06-19,145,Stakeholder Reports/MTech Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,Lead by States,00Ofv00000C3d1BEAR,2026-08-27,76,Stakeholder Reports/AMSOM Graduate Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Lead by Programme,00Ofv00000C3dCVEAZ,2026-06-19,145,Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Lead by Sources,00Ofv00000C3e0PEAR,2026-06-19,145,Stakeholder Reports/MTech Lead Dashboard,KEEP (feeds active dashboard)
+Report,MTech Dashboard,Opportunities By Programmes,00Ofv00000C3eQEEAZ,2026-06-19,145,Stakeholder Reports/MTech Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Leads By States,00Ofv00000C4OTIEA3,2026-06-19,145,Stakeholder Reports/PhD Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Opportunities generated in last 7 days,00Ofv00000C4PCOEA3,2026-06-19,145,Stakeholder Reports/PhD Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Leads By States,00Ofv00000C4fh1EAB,2026-01-16,299,,ARCHIVE
+Report,PhD Dashboard,Total Opportunities,00Ofv00000C4kQbEAJ,2026-06-19,145,Stakeholder Reports/PhD Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,CLeF,Leads By Sources,00Ofv00000C4umNEAR,2026-06-19,145,Stakeholder Reports/CLeF Lead Dashboard,KEEP (feeds active dashboard)
+Report,CLeF,Leads By Status,00Ofv00000C4xU9EAJ,2026-06-19,145,Stakeholder Reports/CLeF Lead Dashboard,KEEP (feeds active dashboard)
+Report,CLeF,Total Leads,00Ofv00000C4yl4EAB,2026-06-19,145,Stakeholder Reports/CLeF Lead Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Opportunities By Programmes,00Ofv00000C50BnEAJ,2026-06-19,145,Stakeholder Reports/PhD Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,PhD Dashboard,Opportunities By Stages,00Ofv00000C52jrEAB,2026-06-19,145,Stakeholder Reports/PhD Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,CLeF,Leads generated in last 7 days,00Ofv00000C5A4hEAF,2026-06-19,145,Stakeholder Reports/CLeF Lead Dashboard,KEEP (feeds active dashboard)
+Report,Executive Education Report,Fin4NonFin Leads by status,00Ofv00000C6fJLEAZ,2026-01-29,286,Stakeholder Reports/Finance for Non-Finance Professionals Programme Dashboard,ARCHIVE
+Report,Executive Education Report,Fin4NonFin Leads,00Ofv00000C6oOKEAZ,2026-01-29,286,Stakeholder Reports/Finance for Non-Finance Professionals Programme Dashboard,ARCHIVE
+Report,Executive Education Report,Lead by Call Log Status,00Ofv00000C6obFEAR,2026-01-29,286,Stakeholder Reports/Finance for Non-Finance Professionals Programme Dashboard,ARCHIVE
+Report,Executive Education Report,Fitment,00Ofv00000C6vGAEAZ,2026-01-16,299,,ARCHIVE
+Report,Executive Education Report,Fin4NonFin Leads Generated in Last 7 Day,00Ofv00000C702tEAB,2026-01-29,286,Stakeholder Reports/Finance for Non-Finance Professionals Programme Dashboard,ARCHIVE
+Report,Executive Education Report,Lead by Sources,00Ofv00000C78unEAB,2026-01-16,299,,ARCHIVE
+Report,Executive Education Report,Fin4NonFin Leads by Sources,00Ofv00000CdtvWEAR,2026-01-23,292,,ARCHIVE
+Report,Executive Education Report,Fin4NonFIN Opportunity,00Ofv00000D7I8oEAF,2026-01-29,286,,ARCHIVE
+Report,CLeF,AGCP Leads,00Ofv00000EAZxKEAX,2026-09-25,47,,KEEP (run in last 6m)
+Report,AMSOM Graduate Dashboard Reports,MBA Roadshow Leads 2026,00Ofv00000EQuPyEAL,2026-08-27,76,,KEEP (run in last 6m)
+Report,Public Reports,MBA Leads from Meta,00Ofv00000F7qsUEAR,2026-03-19,237,,LEAVE (private folder)
+Report,Public Reports,Career360 Leads,00Ofv00000FE66cEAD,2026-10-05,37,,LEAVE (private folder)
+Report,Public Reports,MBA Leads from All Source,00Ofv00000FMMXZEA5,2026-03-03,253,,LEAVE (private folder)
+Report,AMSOM Graduate Dashboard Reports,Meta & Google Leads Report ALL 25-26,00Ofv00000FcZLuEAN,2026-11-03,8,,KEEP (run in last 6m)
+Report,Daily Reports,Master opp Report,00Ofv00000FyWe3EAF,2026-03-12,244,,ARCHIVE
+Report,AMSOM Graduate Dashboard Reports,MBA Website Leads 26-27,00Ofv00000GhnQxEAJ,2026-08-27,76,,KEEP (run in last 6m)
+Report,KolleageApply,Daily Lead Tracking - KollegeApply,00Ofv00000I5TK4EAN,2026-04-08,217,,ARCHIVE
+Report,UG Reports,Undergraduation Opportunities - 2026,00Ofv00000JWxLQEA1,2026-09-25,47,Private Dashboards/UG Lead And Opportunity Dashboard,KEEP (feeds active dashboard)
+Report,AMSOM Graduate Dashboard Reports,AMSOM Opportunities By Stage,00Ofv00000JXX0lEAH,2026-08-27,76,,KEEP (run in last 6m)
+Report,AMSOM Lead Activity Report,Masters Lead,00Ofv00000JaQJlEAN,2026-08-27,76,,KEEP (run in last 6m)
+Report,Private Reports,New Leads Report,00Ofv00000KXvtiEAD,2026-05-13,182,,LEAVE (private folder)
+Report,Private Reports,New Leads Report,00Ofv00000KY3JUEA1,2026-05-13,182,,LEAVE (private folder)
+Report,UG Reports,New Lead with Opportunitys Report,00Ofv00000KhTrKEAV,2026-09-25,47,,KEEP (run in last 6m)
+Report,AMSOM Graduate Dashboard Reports,Leads with high ES,00Ofv00000KtE6xEAF,2026-08-27,76,,KEEP (run in last 6m)
+Report,UG Reports,UG Lead Report - 2026,00Ofv00000L9zczEAB,2026-09-25,47,,KEEP (run in last 6m)
+Report,Private Reports,CDC Contacts & Accounts Report,00Ofv00000M9susEAB,2026-06-03,161,,LEAVE (private folder)
+Report,UG Reports,UG Lead Report - 2026 UP,00Ofv00000MgY2HEAV,2026-09-25,47,,KEEP (run in last 6m)
+Report,UG Reports,DG of New Lead with Opportunitys Repor,00Ofv00000MhNPiEAN,2026-09-25,47,,KEEP (run in last 6m)
+Report,Private Reports,New Contacts & Accounts Report,00Ofv00000NSXDYEA5,2026-06-18,146,,LEAVE (private folder)
+Report,Private Reports,New Leads with Activities Report,00Ofv00000Nk4kyEAB,2026-06-22,142,,LEAVE (private folder)
+Report,Private Reports,UG Opportunity 2026,00Ofv00000NqJHWEA3,2026-06-23,141,,LEAVE (private folder)
+Report,Private Reports,Paid Ads Report,00Ofv00000O7Bs9EAF,2026-06-26,138,,LEAVE (private folder)
+Report,AMSOM Graduate Dashboard Reports,PG_Careers360_2026,00Ofv00000OgSq7EAF,2026-08-26,77,,KEEP (run in last 6m)
+Report,CDC – Account Reports,C1 – Company Engagement Summary,00Ofv00000PXOLTEA5,2026-10-22,20,,KEEP (run in last 6m)
+Report,CDC – Account Reports,C2 – Companies by Sector and CAT Tier,00Ofv00000PXOLUEA5,,,,ARCHIVE
+Report,CDC – Account Reports,C3 – New vs Repeated Companies,00Ofv00000PXOLVEA5,,,,ARCHIVE
+Report,CDC – Account Reports,C4 – Top Companies by Campus Visits,00Ofv00000PXOLWEA5,2026-10-22,20,,KEEP (run in last 6m)
+Report,CDC – Campus Drive Reports,E1 – Campus Drive Summary Acad Year v2,00Ofv00000PXOLXEA5,2026-08-20,83,,KEEP (run in last 6m)
+Report,CDC – Campus Drive Reports,E1 – Campus Drive Summary Acad Year,00Ofv00000PXOLYEA5,2026-08-20,83,,KEEP (run in last 6m)
+Report,CDC – Campus Drive Reports,E3 – CTC Analysis Company Max Package,00Ofv00000PXOLZEA5,,,,ARCHIVE
+Report,CDC – Campus Drive Reports,E4 – Campus Drives Visited Zero Select,00Ofv00000PXOLaEAP,,,,ARCHIVE
+Report,CDC – Campus Drive Reports,E5 – All Campus Drives Full Detail,00Ofv00000PXOLbEAP,2026-07-14,120,,KEEP (run in last 6m)
+Report,CDC – Contact Reports,D1 – Contact Directory SPOCs,00Ofv00000PXOLcEAP,,,,ARCHIVE
+Report,CDC – Contact Reports,D2 – Contacts Left Organisation Alert,00Ofv00000PXOLdEAP,,,,ARCHIVE
+Report,CDC – Contact Reports,D3 – Favourite Contacts Outreach,00Ofv00000PXOLeEAP,,,,ARCHIVE
+Report,CDC – Lead Reports,A1 – Lead Pipeline by Stage and Year,00Ofv00000PXOLfEAP,2026-10-30,12,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A2 – Lead Conversion Rate Company Year,00Ofv00000PXOLgEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A3 – Leads by Drive Type and Rating,00Ofv00000PXOLhEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A4 – Stale Leads No Activity 30 Days,00Ofv00000PXOLiEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A5 – Leads by Program Current Year,00Ofv00000PXOLjEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A6 – All CDC Leads Full Detail,00Ofv00000PXOLkEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A7 – Hot Leads Current Year,00Ofv00000PXOLlEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Lead Reports,A8 – Close Lost Leads Analysis,00Ofv00000PXOLmEAP,2026-09-25,47,,KEEP (run in last 6m)
+Report,CDC – Opportunity Reports,B1 – Student Funnel Reg to Selected,00Ofv00000PXOLnEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,B2 – Drive Outcomes Year over Year,00Ofv00000PXOLoEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,B3 – Drive Mode Campus Hybrid Virtual,00Ofv00000PXOLpEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,B4 – Upcoming Drives Current Year,00Ofv00000PXOLqEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,B5 – Program Wise Selected Students v2,00Ofv00000PXOLrEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,B6 – All Opportunities Full Detail,00Ofv00000PXOLsEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,B7 – Close Lost Opportunities,00Ofv00000PXOLtEAP,,,,ARCHIVE
+Report,CDC – Opportunity Reports,E2 –Program Selected Students 2022-26 v2,00Ofv00000PXOLuEAP,2026-07-14,120,,KEEP (run in last 6m)
+Report,AMSOM Lead Activity Report,Masters Lead with Opportunity,00Ofv00000Pq14sEAB,2026-08-27,76,,KEEP (run in last 6m)
+Report,Executive Education Report,Executive Education Leads for Fin4NonFIn,00Ofv00000QrgQUEAZ,2026-07-29,105,,KEEP (run in last 6m)
+Report,AayushShah,KollegeApply,00Ofv00000RPEUuEAP,2026-08-12,91,,KEEP (run in last 6m)
+Report,AayushShah,KollegeApply,00Ofv00000RPEufEAH,2026-08-06,97,,KEEP (run in last 6m)
+Report,Private Reports,Lead Funnel by Status,00Ofv00000Rxx1LEAR,2026-08-10,93,,LEAVE (private folder)
+Report,Private Reports,Converted Lead Funnel by Opportunity Sta,00Ofv00000Ry6e7EAB,2026-08-10,93,,LEAVE (private folder)
+Report,Private Reports,Unified Lead to Opportunity Funnel (Mast,00Ofv00000RyD1KEAV,2026-08-10,93,Private Dashboards/Lead to Opportunity Funnel,LEAVE (private folder)
+Report,Masters Folder,Programme-wise lead count 24-25,00Ofv00000TUykSEAT,2026-08-26,77,,KEEP (run in last 6m)
+Report,Private Reports,New Lead History Report,00Ofv00000VjLWHEA3,2026-09-17,55,,LEAVE (private folder)
+Report,PhD Reports,PhD September 2026 Leads,00Ofv00000VmHmHEAV,2026-10-28,14,,KEEP (run in last 6m)
+Report,Lead Source History,Lead Source History,00Ofv00000WIch7EAD,2026-10-01,41,,KEEP (run in last 6m)
+Report,WhatsApp Reports,Failed Messages by Reason,00Ofv00000X9WNREA3,2026-10-27,15,WhatsApp Dashboards/WhatsApp Engagement,KEEP (feeds active dashboard)
+Report,WhatsApp Reports,Journey Delivery Summary,00Ofv00000X9WNSEA3,2026-10-26,16,WhatsApp Dashboards/WhatsApp Engagement,KEEP (feeds active dashboard)
+Report,WhatsApp Reports,Message Performance by Template,00Ofv00000X9WNTEA3,,,WhatsApp Dashboards/WhatsApp Engagement,KEEP (feeds active dashboard)
+Report,WhatsApp Reports,Messages by Status,00Ofv00000X9WNUEA3,,,WhatsApp Dashboards/WhatsApp Engagement,KEEP (feeds active dashboard)
+Report,WhatsApp Reports,Unmatched Messages (no student found),00Ofv00000X9WNVEA3,2026-10-22,20,,KEEP (run in last 6m)
+Report,Channel Sales,Top Opportunities,00Ofv00000XcSrVEAV,,,PRM Dashboards Winter ’24/Channel Sales,ARCHIVE
+Report,Channel Sales,Revenue Closed by Quarter,00Ofv00000XcSrWEAV,,,PRM Dashboards Winter ’24/Channel Sales; PRM Dashboards Winter ’24/Channel Management Overview,ARCHIVE
+Report,Channel Sales,Open Opportunities by Stage,00Ofv00000XcSrXEAV,,,PRM Dashboards Winter ’24/Channel Sales; PRM Dashboards Winter ’24/Channel Management Overview,ARCHIVE
+Report,Channel Sales,Lead conversion rate,00Ofv00000XcSrYEAV,,,PRM Dashboards Winter ’24/Channel Sales; PRM Dashboards Winter ’24/Channel Management Overview,ARCHIVE
+Report,Channel Sales,Open Opportunities by Partner,00Ofv00000XcSrZEAV,,,PRM Dashboards Winter ’24/Channel Sales; PRM Dashboards Winter ’24/Channel Management Overview,ARCHIVE
+Report,Channel Marketing,Approved Partner Fund Requests,00Ofv00000XcSraEAF,,,PRM Dashboards Spring ’24/Channel Marketing,ARCHIVE
+Report,Channel Marketing,Open Partner Fund Claims,00Ofv00000XcSrbEAF,,,PRM Dashboards Spring ’24/Channel Marketing,ARCHIVE
+Report,Channel Marketing,Total Partner Marketing Budget,00Ofv00000XcSrcEAF,,,PRM Dashboards Spring ’24/Channel Marketing,ARCHIVE
+Report,Channel Marketing,Approved Partner Fund Claims,00Ofv00000XcSrdEAF,,,PRM Dashboards Spring ’24/Channel Marketing,ARCHIVE
+Report,Channel Marketing,Open Partner Fund Requests,00Ofv00000XcSreEAF,,,PRM Dashboards Spring ’24/Channel Marketing,ARCHIVE
+Report,Partner Engagement,Last Logins by Partner Across All Sites,00Ofv00000XcSrfEAF,,,,ARCHIVE
+Report,Partner Engagement,Partner Logins by Site,00Ofv00000XcSrgEAF,,,,ARCHIVE
+Report,Communication – Marketing Attribution,Leads by Department & Lead Source,00Ofv00000XeY6PEAV,2026-11-12,-1,Commincation/Communication – Marketing Attribution AdmY2027; Commincation/Communication – Marketing Attribution AdmY2027; Commincation/Communication – Marketing Attribution AdmY2027; Commincation/Communication – Marketing Attribution AdmY2027,KEEP (protected 2026-11-18)
+Report,Communication – Marketing Attribution,Lead Trend by Department,00Ofv00000Xea1lEAB,2026-11-12,-1,Commincation/Communication – Marketing Attribution AdmY2027,KEEP (protected 2026-11-18)
+Report,Communication – Marketing Attribution,Leads by UTM,00Ofv00000XeqHpEAJ,2026-11-12,-1,Commincation/Communication – Marketing Attribution AdmY2027,KEEP (protected 2026-11-18)
+Report,Communication – Marketing Attribution,Opportunities by Department & Stage,00Ofv00000Xh5CjEAJ,2026-11-12,-1,Commincation/Communication – Marketing Attribution AdmY2027; Commincation/Communication – Marketing Attribution AdmY2027,KEEP (protected 2026-11-18)
+Report,Communication – Marketing Attribution,Admissions by Original Lead Source,00Ofv00000Xh6OvEAJ,2026-11-12,-1,Commincation/Communication – Marketing Attribution AdmY2027; Commincation/Communication – Marketing Attribution AdmY2027,KEEP (protected 2026-11-18)
+Report,AMSOM Graduate Dashboard Reports,Meta Leads 2026-27,00Ofv00000XhuWzEAJ,2026-11-03,8,,KEEP (run in last 6m)
+Report,UG Reports,UG 2027 - Pre-Registered Leads,00Ofv00000Y3NvlEAF,2026-11-12,-1,,KEEP (run in last 6m)

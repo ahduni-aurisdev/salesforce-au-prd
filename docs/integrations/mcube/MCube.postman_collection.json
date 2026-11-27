@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "MCube - Salesforce Integration Tests",
+    "description": "Manual tests for the MCube telephony integration with Salesforce (Ahmedabad University).\n\nFolder 1 calls the MCube outbound API directly (places a REAL call - use only your own numbers).\nFolder 2 simulates MCube callbacks to the Salesforce public Site page 'calland' (creates REAL Lead / Call_Detail__c records in the target org - use Sandbox first, clean up afterwards).\n\nSource of truth: force-app/main/default/classes/mCubeController.cls\n\nImport together with MCube.postman_environment.json. Put mcube_token only in the CURRENT value column - never commit or sync it.\n\nExpected Salesforce page response on success: body 'HI'. Any Visualforce error page = Apex failure -> check debug log of the 'API MCube Site Guest User'.\n\nDate format required by Apex Datetime.valueOf: 'yyyy-MM-dd HH:mm:ss' in IST (code subtracts 5h30m).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Outbound - Salesforce to MCube",
+      "item": [
+        {
+          "name": "1.1 Click-to-call (MCube API v2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mcube_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "exenumber", "value": "{{exe_number}}", "type": "text", "description": "Executive (counsellor) mobile, last 10 digits - same as User.MobilePhone" },
+                { "key": "custnumber", "value": "{{cust_number}}", "type": "text", "description": "Customer mobile, last 10 digits" },
+                { "key": "refid", "value": "{{lead_id}}", "type": "text", "description": "Salesforce record Id the call belongs to" },
+                { "key": "refurl", "value": "1", "type": "text", "description": "Hardcoded to 1 in mCubeController (callback URL is configured on MCube side)" }
+              ]
+            },
+            "url": {
+              "raw": "{{mcube_base_url}}/Restmcube-api/outbound-calls",
+              "host": [ "{{mcube_base_url}}" ],
+              "path": [ "Restmcube-api", "outbound-calls" ]
+            },
+            "description": "Same request mCubeController.clickToCall sends when Mcube__mdt.Version = 2.\n\nSalesforce expects a FLAT JSON of strings: {\"status\":\"true\"|\"false\",\"msg\":\"...\"}.\nstatus=false -> msg shown to user as error toast (this is where 'token expired' comes from)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let body = {};",
+                  "try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test('Response is flat JSON with string status (required by Apex Map<String,String>)', () => {",
+                  "    pm.expect(body).to.have.property('status');",
+                  "    Object.keys(body).forEach(k => pm.expect(typeof body[k], 'field ' + k).to.be.oneOf(['string']));",
+                  "});",
+                  "pm.test('MCube accepted the call (status = true)', () => pm.expect(String(body.status)).to.eql('true'));",
+                  "if (body.msg) { console.log('MCube msg: ' + body.msg); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Callback - MCube to Salesforce (calland)",
+      "item": [
+        {
+          "name": "2.1 Inbound call - CONNECTING (find/create Lead + log call)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{site_url}}?data={{payload}}",
+              "host": [ "{{site_url}}" ],
+              "query": [ { "key": "data", "value": "{{payload}}" } ]
+            },
+            "description": "Customer calls the landing number. Apex matches MCUBE_Object_Api__c by landingnumber, searches the configured phone field for callfrom (exact match), creates a Lead if none, sets owner = User whose MobilePhone equals empnumber, inserts Call_Detail__c (Inbound Call), sends Mcube_Notification + CtiNotification__e.\n\nGenerates a new call_id each run."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ist = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');",
+                  "const callId = 'PM-' + Date.now();",
+                  "pm.environment.set('call_id', callId);",
+                  "pm.environment.set('call_start', ist());",
+                  "pm.variables.set('payload', encodeURIComponent(JSON.stringify({",
+                  "    callid: callId,",
+                  "    callfrom: pm.environment.get('cust_number'),",
+                  "    empnumber: pm.environment.get('exe_number'),",
+                  "    landingnumber: pm.environment.get('landing_number'),",
+                  "    dialstatus: 'CONNECTING',",
+                  "    starttime: pm.environment.get('call_start')",
+                  "})));",
+                  "console.log('call_id = ' + callId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Page executed without Apex error (body = HI)', () => pm.expect(pm.response.text().trim()).to.include('HI'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Inbound call - ANSWER / end (update call log)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{site_url}}?data={{payload}}",
+              "host": [ "{{site_url}}" ],
+              "query": [ { "key": "data", "value": "{{payload}}" } ]
+            },
+            "description": "Run AFTER 2.1 - reuses call_id. Updates Call_Detail__c End_Time__c, Status__c, Recording_File__c.\nNote: Apex re-queries the record by callfrom; if 2.1 never created/found it, this request fails."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ist = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');",
+                  "pm.variables.set('payload', encodeURIComponent(JSON.stringify({",
+                  "    callid: pm.environment.get('call_id'),",
+                  "    callfrom: pm.environment.get('cust_number'),",
+                  "    empnumber: pm.environment.get('exe_number'),",
+                  "    landingnumber: pm.environment.get('landing_number'),",
+                  "    dialstatus: 'ANSWER',",
+                  "    starttime: pm.environment.get('call_start'),",
+                  "    endtime: ist(),",
+                  "    filename: 'https://example.com/postman-test-recording.mp3'",
+                  "})));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Page executed without Apex error (body = HI)', () => pm.expect(pm.response.text().trim()).to.include('HI'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Outbound callback - ORIGINATE (log call)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{site_url}}?data={{payload}}",
+              "host": [ "{{site_url}}" ],
+              "query": [ { "key": "data", "value": "{{payload}}" } ]
+            },
+            "description": "Presence of 'executive' routes to outbound logic. Inserts Call_Detail__c (Outbound Call) linked to refid (lead_id).\n\nGenerates a new call_id each run."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ist = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');",
+                  "const callId = 'PM-' + Date.now();",
+                  "pm.environment.set('call_id', callId);",
+                  "pm.environment.set('call_start', ist());",
+                  "pm.variables.set('payload', encodeURIComponent(JSON.stringify({",
+                  "    callid: callId,",
+                  "    executive: pm.environment.get('exe_number'),",
+                  "    customer: pm.environment.get('cust_number'),",
+                  "    refid: pm.environment.get('lead_id'),",
+                  "    status: 'ORIGINATE',",
+                  "    starttime: pm.environment.get('call_start')",
+                  "})));",
+                  "console.log('call_id = ' + callId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Page executed without Apex error (body = HI)', () => pm.expect(pm.response.text().trim()).to.include('HI'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 Outbound callback - Call Complete (update call log)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{site_url}}?data={{payload}}",
+              "host": [ "{{site_url}}" ],
+              "query": [ { "key": "data", "value": "{{payload}}" } ]
+            },
+            "description": "Run AFTER 2.3 - reuses call_id. Updates End_Time__c, Status__c, Recording_File__c."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ist = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');",
+                  "pm.variables.set('payload', encodeURIComponent(JSON.stringify({",
+                  "    callid: pm.environment.get('call_id'),",
+                  "    executive: pm.environment.get('exe_number'),",
+                  "    customer: pm.environment.get('cust_number'),",
+                  "    refid: pm.environment.get('lead_id'),",
+                  "    status: 'Call Complete',",
+                  "    starttime: pm.environment.get('call_start'),",
+                  "    endtime: ist(),",
+                  "    filename: 'https://example.com/postman-test-recording.mp3'",
+                  "})));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Page executed without Apex error (body = HI)', () => pm.expect(pm.response.text().trim()).to.include('HI'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
