@@ -490,16 +490,6 @@
                 <identifier>RecordEntrance_Test_Status_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.URL__c</fieldItem>
-                <identifier>RecordURL__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-a17982fc-3142-411a-9d86-13f466563fd1</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1343,16 +1333,6 @@
                 <identifier>RecordOrganisation_Institute_Name_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.URL__c</fieldItem>
-                <identifier>RecordURL_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-e18ae1af-00ef-4d51-a2d2-8f1e1787852c</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1543,16 +1523,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Organisation_Institute_Name__c</fieldItem>
                 <identifier>RecordOrganisation_Institute_Name_cField3</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.URL__c</fieldItem>
-                <identifier>RecordURL_cField3</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-s4ylbg3cf9</name>
@@ -2169,16 +2139,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Organisation_Institute_Name__c</fieldItem>
                 <identifier>RecordOrganisation_Institute_Name_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.URL__c</fieldItem>
-                <identifier>RecordURL_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

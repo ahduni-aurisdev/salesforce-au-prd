@@ -475,16 +475,6 @@
                 <identifier>RecordTypeOfForm_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.URL__c</fieldItem>
-                <identifier>RecordURL_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-95795766-d379-45a4-bb28-e783f47198a4</name>
         <type>Facet</type>
     </flexiPageRegions>

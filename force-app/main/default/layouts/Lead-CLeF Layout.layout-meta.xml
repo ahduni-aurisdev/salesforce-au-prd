@@ -302,10 +302,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>URL__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>Are_you_an_OCI_cardholder__c</field>
             </layoutItems>
         </layoutColumns>

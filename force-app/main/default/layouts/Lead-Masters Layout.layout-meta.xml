@@ -264,10 +264,6 @@
                 <behavior>Edit</behavior>
                 <field>Entrance_Test_Score_or_Percentile__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>URL__c</field>
-            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
