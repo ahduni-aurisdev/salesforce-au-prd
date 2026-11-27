@@ -47,3 +47,11 @@ $RECYCLE.BIN/
 **/.venv/
 **/venv/
 .claude/settings.local.json
+
+/docs
+/coverage
+/deploy
+/backup
+/agent
+/scripts
+
