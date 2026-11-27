@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>WhatsApp Template Manager admin key. Set the Organization default value in Setup &gt; Custom Settings. Never commit the value. Read only by Apex (WaConfigSelector).</description>
+    <enableFeeds>false</enableFeeds>
+    <label>WA Admin Key</label>
+    <visibility>Protected</visibility>
+</CustomObject>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>App_Id__c</fullName>
+    <description>Meta app ID used for the Resumable Upload API (POST /{app_id}/uploads). Not a secret.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <inlineHelpText>Meta app ID (numbers only), from developers.facebook.com &gt; your app &gt; App settings &gt; Basic.</inlineHelpText>
+    <label>App ID</label>
+    <length>30</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Graph_Version__c</fullName>
+    <description>Meta Graph API version used in every callout path, e.g. v27.0. The only place the version is set.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <inlineHelpText>Format vNN.N, e.g. v27.0.</inlineHelpText>
+    <label>Graph Version</label>
+    <length>10</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

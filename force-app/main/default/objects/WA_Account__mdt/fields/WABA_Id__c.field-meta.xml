@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WABA_Id__c</fullName>
+    <description>WhatsApp Business Account (Messaging account) ID. Templates belong to this ID, not to a phone number.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <inlineHelpText>Numbers only. Meta Business Settings &gt; Accounts &gt; WhatsApp accounts.</inlineHelpText>
+    <label>WABA ID</label>
+    <length>30</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
