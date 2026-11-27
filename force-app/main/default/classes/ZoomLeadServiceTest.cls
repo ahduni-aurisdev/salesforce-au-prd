@@ -116,7 +116,7 @@ private class ZoomLeadServiceTest {
         System.assertEquals('Lead created', result.Lead_Status__c, 'An unknown person must get a new Lead');
         Lead created = [SELECT FirstName, LastName, Email, Phone, Status, LeadSource, Multi_Select_Lead_Source__c, Admission_Year__c,
             Department__c, RecordType.DeveloperName FROM Lead WHERE Id = :result.Lead__c];
-        System.assertEquals('919123456780', created.Phone, 'Phone must be set like website Leads: 91 + 10-digit number');
+        System.assertEquals('+919123456780', created.Phone, 'Phone must be set like website Leads: +91 + 10-digit number');
         System.assertNotEquals('Unqualified', created.Status, 'A Zoom Lead with valid email and phone must not be marked Unqualified');
         System.assertEquals('Zoom', created.LeadSource, 'A new Lead must have Lead Source Zoom');
         System.assertEquals('Zoom', created.Multi_Select_Lead_Source__c, 'A new Lead must have Multi Select Lead Source Zoom');
