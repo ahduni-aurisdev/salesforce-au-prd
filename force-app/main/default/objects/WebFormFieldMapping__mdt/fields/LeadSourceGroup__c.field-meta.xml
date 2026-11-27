@@ -255,6 +255,11 @@
                 <label>Career_360PGQueries</label>
             </value>
             <value>
+                <fullName>MBA Rendezvous</fullName>
+                <default>false</default>
+                <label>MBA Rendezvous</label>
+            </value>
+            <value>
                 <fullName>Website_CLeFEDBrochures</fullName>
                 <default>false</default>
                 <isActive>false</isActive>

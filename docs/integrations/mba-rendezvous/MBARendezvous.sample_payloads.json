@@ -1,0 +1,201 @@
+{
+  "authentication": {
+    "type": "OAuth 2.0 client credentials",
+    "token_url_au_uat": "https://ahmedabaduniversity2--hlisuat.sandbox.my.salesforce.com/services/oauth2/token",
+    "token_url_au_prod": "Shared after the production deployment",
+    "token_request": {
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=<client id>&client_secret=<client secret>"
+    },
+    "token_response": {
+      "access_token": "00D...!AQ...",
+      "scope": "api",
+      "instance_url": "https://ahmedabaduniversity2--hlisuat.sandbox.my.salesforce.com",
+      "token_type": "Bearer",
+      "issued_at": "1794978671470"
+    },
+    "token_reuse": "Reuse the token for all calls until the API returns 401, then request a new token and retry once. Client id and secret are sent separately, one pair per environment."
+  },
+  "endpoint": {
+    "method": "POST",
+    "url_au_uat": "https://ahmedabaduniversity2--hlisuat.sandbox.my.salesforce.com/services/apexrest/partner/lead",
+    "url_au_prod": "Shared after the production deployment",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer <access_token>"
+    },
+    "max_leads_per_request": 50
+  },
+  "fields": [
+    {
+      "key": "leadSource",
+      "required": true,
+      "format": "exact value given to you",
+      "example": "MBA Rendezvous"
+    },
+    {
+      "key": "department",
+      "required": true,
+      "format": "Masters, Undergraduation, Phd, Executive Education, CLeF or Graduation (case-insensitive)",
+      "example": "Masters"
+    },
+    {
+      "key": "firstName",
+      "required": true,
+      "max_length": 40,
+      "example": "Rahul"
+    },
+    {
+      "key": "lastName",
+      "required": false,
+      "max_length": 80,
+      "example": "Sharma"
+    },
+    {
+      "key": "email",
+      "required": true,
+      "max_length": 80,
+      "example": "rahul.sharma@example.com"
+    },
+    {
+      "key": "phone",
+      "required": true,
+      "format": "10-digit Indian mobile; +91, 91 or leading 0 allowed",
+      "example": "9876543210"
+    },
+    {
+      "key": "programmeInterestedIn",
+      "required": false,
+      "format": "exact value from allowed_programmes; if not sent, a Masters lead is saved as Master of Business Administration and other departments without a programme",
+      "example": "Master of Business Administration"
+    },
+    {
+      "key": "state",
+      "required": false,
+      "max_length": 80,
+      "example": "Gujarat"
+    },
+    {
+      "key": "city",
+      "required": false,
+      "max_length": 40,
+      "example": "Ahmedabad"
+    },
+    {
+      "key": "admissionYear",
+      "required": false,
+      "format": "2027 or 'Admission Year - 2027'; defaults to the current admission year",
+      "example": "2027"
+    },
+    {
+      "key": "url",
+      "required": false,
+      "max_length": 255,
+      "format": "page or campaign URL where the lead was captured",
+      "example": "https://www.mbarendezvous.com/"
+    }
+  ],
+  "request_single": {
+    "leadSource": "MBA Rendezvous",
+    "department": "Masters",
+    "firstName": "Rahul",
+    "lastName": "Sharma",
+    "email": "rahul.sharma@example.com",
+    "phone": "9876543210",
+    "programmeInterestedIn": "Master of Business Administration",
+    "state": "Gujarat",
+    "city": "Ahmedabad",
+    "admissionYear": "2027",
+    "url": "https://www.mbarendezvous.com/"
+  },
+  "request_list": [
+    {
+      "leadSource": "MBA Rendezvous",
+      "department": "Masters",
+      "firstName": "Rahul",
+      "lastName": "Sharma",
+      "email": "rahul.sharma@example.com",
+      "phone": "9876543210",
+      "programmeInterestedIn": "Master of Business Administration",
+      "state": "Gujarat",
+      "city": "Ahmedabad",
+      "admissionYear": "2027"
+    },
+    {
+      "leadSource": "MBA Rendezvous",
+      "department": "Phd",
+      "firstName": "Priya",
+      "lastName": "Nair",
+      "email": "priya.nair@example.com",
+      "phone": "+91 98765 01234",
+      "state": "Kerala",
+      "city": "Kochi"
+    }
+  ],
+  "responses": {
+    "200_created": {
+      "success": true,
+      "leadId": "00Qxx0000000001AAA",
+      "action": "created"
+    },
+    "200_updated_duplicate": {
+      "success": true,
+      "leadId": "00Qxx0000000001AAA",
+      "action": "updated"
+    },
+    "200_list": [
+      {
+        "success": true,
+        "leadId": "00Qxx0000000001AAA",
+        "action": "created"
+      },
+      {
+        "success": false,
+        "message": "phone must be a 10-digit Indian mobile number (optionally starting with +91, 91 or 0)."
+      }
+    ],
+    "400_validation": {
+      "success": false,
+      "message": "email is not a valid email address. programmeInterestedIn must be one of: Master of Business Administration, ..."
+    },
+    "400_bad_body": {
+      "success": false,
+      "message": "Body is not valid JSON."
+    },
+    "401_unauthorised": [
+      {
+        "message": "Session expired or invalid",
+        "errorCode": "INVALID_SESSION_ID"
+      }
+    ],
+    "500_error": {
+      "success": false,
+      "message": "Unexpected error. Please retry later."
+    },
+    "503_switched_off": {
+      "success": false,
+      "message": "The lead API is temporarily switched off. Please retry later."
+    },
+    "400_token_invalid_client": {
+      "error": "invalid_client",
+      "error_description": "invalid client credentials"
+    },
+    "400_wrong_lead_source": {
+      "success": false,
+      "message": "leadSource must be one of: MBA Rendezvous."
+    },
+    "400_department": {
+      "success": false,
+      "message": "department must be one of: CLeF, Executive Education, Graduation, Masters, Phd, Undergraduation."
+    },
+    "400_missing_required": {
+      "success": false,
+      "message": "leadSource is required. department is required. firstName is required. email is required. phone is required."
+    }
+  },
+  "retry_guidance": "On 401 get a new token and retry once. Retry 500 or 503 up to 3 times with increasing delay. Do not retry 400 - fix the data or credentials first. Re-sending the same lead is safe: it updates the existing Lead instead of creating a duplicate.",
+  "allowed_programmes_note": "Any active programme name; the full list is returned in the error message when an unknown programme is sent."
+}

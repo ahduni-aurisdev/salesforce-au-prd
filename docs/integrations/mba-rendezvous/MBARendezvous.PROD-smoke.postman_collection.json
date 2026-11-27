@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "MBA Rendezvous - PRODUCTION go-live check",
+    "description": "Production go-live check for the Partner Lead API. Creates at most ONE real Lead in Production (request 5, updated again by 6).\n\n1. Import with MBARendezvous.PROD.postman_environment.json and select that environment.\n2. Type client_id and client_secret in the CURRENT value column only. Never share, export or sync them.\n3. Run the requests in order 1 to 6.\n\nRequests 1-4 save nothing. Request 5 returns 503 while FeatureFlag Partner_Lead_API is off in Production.\nExpected on the saved Lead: record type Masters, Lead Source MBA Rendezvous, programme MBA, owner a Masters counsellor (Farheen Qureshi or Khushi Patel).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{access_token}}", "type": "string" } ] },
+  "item": [
+    {
+      "name": "1. Get access token",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "const r = pm.response.json();",
+        "pm.test('Token returned', () => pm.expect(r.access_token).to.be.a('string'));",
+        "pm.test('Scope is api only', () => pm.expect(r.scope).to.eql('api'));",
+        "pm.environment.set('access_token', r.access_token);"
+      ] } } ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/x-www-form-urlencoded", "type": "text" } ],
+        "body": { "mode": "urlencoded", "urlencoded": [
+          { "key": "grant_type", "value": "client_credentials", "type": "text" },
+          { "key": "client_id", "value": "{{client_id}}", "type": "text" },
+          { "key": "client_secret", "value": "{{client_secret}}", "type": "text" }
+        ] },
+        "url": { "raw": "{{mbar_prod_base_url}}/services/oauth2/token", "host": [ "{{mbar_prod_base_url}}" ], "path": [ "services", "oauth2", "token" ] },
+        "description": "Client credentials flow. Stores access_token in the environment."
+      }
+    },
+    {
+      "name": "2. Wrong client secret -> 400",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+        "pm.test('invalid_client', () => pm.expect(pm.response.json().error).to.eql('invalid_client'));"
+      ] } } ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/x-www-form-urlencoded", "type": "text" } ],
+        "body": { "mode": "urlencoded", "urlencoded": [
+          { "key": "grant_type", "value": "client_credentials", "type": "text" },
+          { "key": "client_id", "value": "{{client_id}}", "type": "text" },
+          { "key": "client_secret", "value": "wrong-secret", "type": "text" }
+        ] },
+        "url": { "raw": "{{mbar_prod_base_url}}/services/oauth2/token", "host": [ "{{mbar_prod_base_url}}" ], "path": [ "services", "oauth2", "token" ] },
+        "description": "Nothing is saved."
+      }
+    },
+    {
+      "name": "3. No token -> 401",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+      ] } } ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json", "type": "text" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Test\",\n  \"email\": \"notoken.{{test_email}}\",\n  \"phone\": \"9000077002\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{mbar_prod_base_url}}/services/apexrest/partner/lead", "host": [ "{{mbar_prod_base_url}}" ], "path": [ "services", "apexrest", "partner", "lead" ] },
+        "description": "Rejected by Salesforce before the API runs. Nothing is saved."
+      }
+    },
+    {
+      "name": "4. Wrong lead source -> 400",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+        "pm.test('Only own source allowed', () => pm.expect(pm.response.json().message).to.eql('leadSource must be one of: MBA Rendezvous.'));"
+      ] } } ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json", "type": "text" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"leadSource\": \"Shiksha\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Test\",\n  \"email\": \"spoof.{{test_email}}\",\n  \"phone\": \"9000077003\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{mbar_prod_base_url}}/services/apexrest/partner/lead", "host": [ "{{mbar_prod_base_url}}" ], "path": [ "services", "apexrest", "partner", "lead" ] },
+        "description": "Proves the token can only send its own lead source. Nothing is saved. Returns 503 while the feature flag is off."
+      }
+    },
+    {
+      "name": "5. Go-live test lead (creates 1 REAL lead)",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "const r = pm.response.json();",
+        "pm.test('Saved', () => pm.expect(r.success).to.eql(true));",
+        "pm.test('Lead Id returned', () => pm.expect(r.leadId).to.match(/^00Q/));",
+        "pm.environment.set('lead_id', r.leadId);"
+      ] } } ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json", "type": "text" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"TEST GoLive\",\n  \"lastName\": \"MBA Rendezvous - please ignore\",\n  \"email\": \"{{test_email}}\",\n  \"phone\": \"{{test_phone}}\",\n  \"programmeInterestedIn\": \"Master of Business Administration\",\n  \"state\": \"Gujarat\",\n  \"city\": \"Ahmedabad\",\n  \"admissionYear\": \"2027\",\n  \"url\": \"https://www.mbarendezvous.com/\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{mbar_prod_base_url}}/services/apexrest/partner/lead", "host": [ "{{mbar_prod_base_url}}" ], "path": [ "services", "apexrest", "partner", "lead" ] },
+        "description": "Creates ONE clearly named test Lead in Production. Check in Salesforce: record type Masters, Lead Source MBA Rendezvous, owner Farheen Qureshi or Khushi Patel. Returns 503 while the feature flag is off."
+      }
+    },
+    {
+      "name": "6. Same lead again -> updated (no new lead)",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "const r = pm.response.json();",
+        "pm.test('Updated', () => pm.expect(r.action).to.eql('updated'));",
+        "pm.test('Same lead as 5', () => pm.expect(r.leadId).to.eql(pm.environment.get('lead_id')));"
+      ] } } ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json", "type": "text" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"TEST GoLive\",\n  \"lastName\": \"MBA Rendezvous - please ignore\",\n  \"email\": \"{{test_email}}\",\n  \"phone\": \"+91 {{test_phone}}\",\n  \"programmeInterestedIn\": \"Master of Business Administration\",\n  \"state\": \"Gujarat\",\n  \"city\": \"Gandhinagar\",\n  \"admissionYear\": \"2027\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{mbar_prod_base_url}}/services/apexrest/partner/lead", "host": [ "{{mbar_prod_base_url}}" ], "path": [ "services", "apexrest", "partner", "lead" ] },
+        "description": "Duplicate check: updates the lead from request 5 (city changes to Gandhinagar). No new lead."
+      }
+    }
+  ]
+}

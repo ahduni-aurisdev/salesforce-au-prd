@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExternalClientApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>salescloudsupport@ahduni.edu.in</contactEmail>
+    <description>MBA Rendezvous lead push. OAuth 2.0 client credentials, runs as the shared Partner Integration User, which can only call the Partner Lead API /services/apexrest/partner/lead (permission set PARTNER_LEAD_API_ACCESS). Linked to Partner_Lead_Source__mdt MBA_Rendezvous by this label. Scope: api.</description>
+    <distributionState>Local</distributionState>
+    <isProtected>false</isProtected>
+    <label>MBA Rendezvous Integration</label>
+</ExternalClientApplication>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Default_Programme_Department__c</fullName>
+    <description>Department the Default Programme applies to, for example Masters. Leads of other departments without a programme stay blank.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Department the Default Programme applies to, for example Masters. Leads of other departments without a programme stay blank.</inlineHelpText>
+    <label>Default Programme Department</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

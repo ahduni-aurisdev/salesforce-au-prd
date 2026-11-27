@@ -1,0 +1,1174 @@
+{
+  "info": {
+    "name": "Ahmedabad University - Partner Lead API (MBA Rendezvous)",
+    "description": "Partner Lead API of Ahmedabad University Salesforce. Matches the Integration & Testing Guide (section 9 examples).\n\n1. Import this collection and MBARendezvous.postman_environment.json.\n2. In the environment, type client_id and client_secret in the CURRENT value column only. Never share, export or sync them.\n3. Run folder 1, then 2, then 3. A token is fetched automatically when none is stored, and cleared when it expires.\n\nEndpoint: POST {{base_url}}/services/apexrest/partner/lead with Authorization: Bearer {{access_token}}.\nRequired keys: leadSource ({{lead_source}}), department (always Masters for MBA Rendezvous), firstName, email, phone.\n\nFolder 2 creates or updates REAL leads. Use the UAT environment and test data only (@example.com addresses, numbers starting 90000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Gets a token automatically when none is stored. Skipped for the token requests themselves.",
+          "if (pm.request.url.toString().includes('/oauth2/token')) { return; }",
+          "if (pm.environment.get('access_token')) { return; }",
+          "pm.sendRequest({",
+          "  url: pm.environment.get('base_url') + '/services/oauth2/token',",
+          "  method: 'POST',",
+          "  header: { 'Content-Type': 'application/x-www-form-urlencoded' },",
+          "  body: { mode: 'urlencoded', urlencoded: [",
+          "    { key: 'grant_type', value: 'client_credentials' },",
+          "    { key: 'client_id', value: pm.environment.get('client_id') },",
+          "    { key: 'client_secret', value: pm.environment.get('client_secret') }",
+          "  ] }",
+          "}, (err, res) => {",
+          "  if (!err && res.code === 200) { pm.environment.set('access_token', res.json().access_token); }",
+          "});"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// A 401 with the stored token means it expired: clear it so the next request gets a new one.",
+          "const usesStoredToken = !['3.11 No token -> 401', '3.12 Invalid or expired token -> 401'].includes(pm.info.requestName);",
+          "if (pm.response.code === 401 && usesStoredToken) { pm.environment.unset('access_token'); }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "1.1 Get access token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Token returned', () => pm.expect(r.access_token).to.be.a('string'));",
+                  "pm.environment.set('access_token', r.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{client_secret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/services/oauth2/token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "oauth2",
+                "token"
+              ]
+            },
+            "description": "Example 9.1. Client credentials flow; stores access_token in the environment."
+          }
+        },
+        {
+          "name": "1.2 Wrong client secret -> 400 invalid_client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('invalid_client', () => pm.expect(pm.response.json().error).to.eql('invalid_client'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "wrong-secret",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/services/oauth2/token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "oauth2",
+                "token"
+              ]
+            },
+            "description": "Example 9.1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Valid leads (create or update REAL leads - UAT only)",
+      "item": [
+        {
+          "name": "2.1 New lead, all fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Saved', () => pm.expect(pm.response.json().success).to.eql(true));",
+                  "pm.test('Lead Id returned', () => pm.expect(pm.response.json().leadId).to.match(/^00Q/));",
+                  "pm.environment.set('lead_id', pm.response.json().leadId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{test_email}}\",\n  \"phone\": \"{{test_phone}}\",\n  \"programmeInterestedIn\": \"Master of Business Administration\",\n  \"state\": \"Gujarat\",\n  \"city\": \"Ahmedabad\",\n  \"admissionYear\": \"2027\",\n  \"url\": \"https://www.mbarendezvous.com/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.2. On a second run the action is updated."
+          }
+        },
+        {
+          "name": "2.2 Same student again -> updated",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated', () => pm.expect(pm.response.json().action).to.eql('updated'));",
+                  "pm.test('Same lead as 2.1', () => pm.expect(pm.response.json().leadId).to.eql(pm.environment.get('lead_id')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{test_email}}\",\n  \"phone\": \"+91 {{test_phone}}\",\n  \"programmeInterestedIn\": \"Master of Business Administration\",\n  \"state\": \"Gujarat\",\n  \"city\": \"Gandhinagar\",\n  \"admissionYear\": \"2027\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.3. Run 2.1 first."
+          }
+        },
+        {
+          "name": "2.3 Required fields only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Saved', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Priya\",\n  \"email\": \"min.{{test_email}}\",\n  \"phone\": \"0{{test_phone_batch}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.4. A Masters lead without a programme is saved as MBA; admission year defaults."
+          }
+        },
+        {
+          "name": "2.4 Phone format +91 with spaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Saved', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Phone\",\n  \"lastName\": \"Plus91\",\n  \"email\": \"phone1.{{test_email}}\",\n  \"phone\": \"+91 90000 11111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Phone with +91 and spaces is accepted."
+          }
+        },
+        {
+          "name": "2.5 Phone format 91 prefix",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Saved', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Phone\",\n  \"lastName\": \"Prefix91\",\n  \"email\": \"phone2.{{test_email}}\",\n  \"phone\": \"919000011112\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Phone with 91 prefix is accepted."
+          }
+        },
+        {
+          "name": "2.6 Phone format leading 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Saved', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Phone\",\n  \"lastName\": \"Zero\",\n  \"email\": \"phone3.{{test_email}}\",\n  \"phone\": \"09000011113\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Phone with a leading 0 is accepted."
+          }
+        },
+        {
+          "name": "2.7 Different programme -> new lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Created', () => pm.expect(pm.response.json().action).to.eql('created'));",
+                  "pm.test('Different lead from 2.1', () => pm.expect(pm.response.json().leadId).to.not.eql(pm.environment.get('lead_id')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{test_email}}\",\n  \"phone\": \"{{test_phone}}\",\n  \"programmeInterestedIn\": \"Master of Science in Economics\",\n  \"admissionYear\": \"2027\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Same student as 2.1 with another programme creates a new lead. Run 2.1 first."
+          }
+        },
+        {
+          "name": "2.8 List of leads (one rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('One result per lead', () => pm.expect(r.length).to.eql(2));",
+                  "pm.test('First saved', () => pm.expect(r[0].success).to.eql(true));",
+                  "pm.test('Second rejected', () => pm.expect(r[1].success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"leadSource\": \"{{lead_source}}\",\n    \"department\": \"Masters\",\n    \"firstName\": \"Amit\",\n    \"lastName\": \"Patel\",\n    \"email\": \"amit.{{test_email}}\",\n    \"phone\": \"9000067890\",\n    \"programmeInterestedIn\": \"Master of Science in Economics\",\n    \"admissionYear\": \"2027\"\n  },\n  {\n    \"leadSource\": \"{{lead_source}}\",\n    \"department\": \"Masters\",\n    \"firstName\": \"Neha\",\n    \"lastName\": \"Shah\",\n    \"email\": \"neha.{{test_email}}\",\n    \"phone\": \"12345\"\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.5. A list always returns 200; check success on each result."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Rejected requests",
+      "item": [
+        {
+          "name": "3.1 Invalid values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Not saved', () => pm.expect(pm.response.json().success).to.eql(false));",
+                  "pm.test('Message: email is not a valid email address', () => pm.expect(pm.response.json().message).to.include('email is not a valid email address'));",
+                  "pm.test('Message: phone must be a 10-digit', () => pm.expect(pm.response.json().message).to.include('phone must be a 10-digit'));",
+                  "pm.test('Message: programmeInterestedIn must be one of', () => pm.expect(pm.response.json().message).to.include('programmeInterestedIn must be one of'));",
+                  "pm.test('Message: admissionYear must be', () => pm.expect(pm.response.json().message).to.include('admissionYear must be'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Test\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"12345\",\n  \"programmeInterestedIn\": \"MBA\",\n  \"admissionYear\": \"1999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.6. All problems are returned in one message."
+          }
+        },
+        {
+          "name": "3.2 Missing required fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: leadSource is required', () => pm.expect(pm.response.json().message).to.include('leadSource is required'));",
+                  "pm.test('Message: department is required', () => pm.expect(pm.response.json().message).to.include('department is required'));",
+                  "pm.test('Message: firstName is required', () => pm.expect(pm.response.json().message).to.include('firstName is required'));",
+                  "pm.test('Message: email is required', () => pm.expect(pm.response.json().message).to.include('email is required'));",
+                  "pm.test('Message: phone is required', () => pm.expect(pm.response.json().message).to.include('phone is required'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Ahmedabad\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.7."
+          }
+        },
+        {
+          "name": "3.3 Value too long",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: firstName must be at most 40 characters', () => pm.expect(pm.response.json().message).to.include('firstName must be at most 40 characters'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"email\": \"long.{{test_email}}\",\n  \"phone\": \"9000099999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.8."
+          }
+        },
+        {
+          "name": "3.4 Same student twice in one list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Second copy rejected', () => { pm.expect(r[1].success).to.eql(false); pm.expect(r[1].message).to.include('Same lead as item 1'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"leadSource\": \"{{lead_source}}\",\n    \"department\": \"Masters\",\n    \"firstName\": \"Twice\",\n    \"email\": \"twice.{{test_email}}\",\n    \"phone\": \"9000033331\"\n  },\n  {\n    \"leadSource\": \"{{lead_source}}\",\n    \"department\": \"Masters\",\n    \"firstName\": \"Twice\",\n    \"email\": \"twice.{{test_email}}\",\n    \"phone\": \"+91 9000033331\"\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.5. The first copy is saved (updated on a re-run); the second is rejected."
+          }
+        },
+        {
+          "name": "3.5 Too many leads (51)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const leads = [];",
+                  "for (let i = 0; i < 51; i++) {",
+                  "  leads.push({ leadSource: pm.environment.get('lead_source'), department: 'Masters',",
+                  "    firstName: 'Bulk', email: 'bulk' + i + '@example.com', phone: String(9000100000 + i) });",
+                  "}",
+                  "pm.variables.set('many_leads', JSON.stringify(leads));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: Send at most 50 leads per request', () => pm.expect(pm.response.json().message).to.include('Send at most 50 leads per request'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{many_leads}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.9. The pre-request script builds 51 leads."
+          }
+        },
+        {
+          "name": "3.6 Lead source of another partner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: leadSource must be one of: ', () => pm.expect(pm.response.json().message).to.include('leadSource must be one of: '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"Shiksha\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Test\",\n  \"email\": \"spoof.{{test_email}}\",\n  \"phone\": \"9000011111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.11. A connection can only send its own lead source."
+          }
+        },
+        {
+          "name": "3.7 Unknown department",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: department must be one of: ', () => pm.expect(pm.response.json().message).to.include('department must be one of: '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Diploma\",\n  \"firstName\": \"Test\",\n  \"email\": \"dept.{{test_email}}\",\n  \"phone\": \"9000011111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.11."
+          }
+        },
+        {
+          "name": "3.8 Department missing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: department is required', () => pm.expect(pm.response.json().message).to.include('department is required'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"firstName\": \"Test\",\n  \"email\": \"nodept.{{test_email}}\",\n  \"phone\": \"9000011111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.11."
+          }
+        },
+        {
+          "name": "3.9 Body is not JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: Body is not valid JSON', () => pm.expect(pm.response.json().message).to.include('Body is not valid JSON'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "firstName=Test&email=test@example.com",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.9."
+          }
+        },
+        {
+          "name": "3.10 Empty list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message: Body must contain at least one lead', () => pm.expect(pm.response.json().message).to.include('Body must contain at least one lead'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.9."
+          }
+        },
+        {
+          "name": "3.11 No token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Test\",\n  \"email\": \"notoken.{{test_email}}\",\n  \"phone\": \"9000011111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "No Authorization header.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "3.12 Invalid or expired token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('INVALID_SESSION_ID', () => pm.expect(pm.response.json()[0].errorCode).to.eql('INVALID_SESSION_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadSource\": \"{{lead_source}}\",\n  \"department\": \"Masters\",\n  \"firstName\": \"Test\",\n  \"email\": \"badtoken.{{test_email}}\",\n  \"phone\": \"9000011111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/services/apexrest/partner/lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "apexrest",
+                "partner",
+                "lead"
+              ]
+            },
+            "description": "Example 9.10. On 401 your system gets a new token and retries once.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid-token",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

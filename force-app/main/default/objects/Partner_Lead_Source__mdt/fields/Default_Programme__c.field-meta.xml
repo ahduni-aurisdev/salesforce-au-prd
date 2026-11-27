@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Default_Programme__c</fullName>
+    <description>Optional. Programme given to a new lead sent without one, only for the department below. Must be an active Preferred Programme value.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Optional. Programme given to a new lead sent without one, only for the department below. Must be an active Preferred Programme value.</inlineHelpText>
+    <label>Default Programme</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

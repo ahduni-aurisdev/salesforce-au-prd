@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_Of_Form__c</fullName>
+    <description>Saved to Lead.TypeOfForm__c to identify the partner in reports, for example MBA_Rendezvous.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Saved to Lead.TypeOfForm__c to identify the partner in reports, for example MBA_Rendezvous.</inlineHelpText>
+    <label>Type Of Form</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
