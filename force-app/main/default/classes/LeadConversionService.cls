@@ -17,6 +17,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Author            Date            Description
 // ─────────────────────────────────────────────────────────────────────────────
+// Jitendra Varma    30-Nov-2026     UG conversion copies the Lead's Class Pursuing,
+//                                  School (name), School City, School State and address (City /
+//                                  State / Country) to each new Opportunity, and
+//                                  Class Pursuing / School / School City / School State to
+//                                  the Person Account (SECTION 12). Values come from
+//                                  the Lead (filled by the Auris registration form);
+//                                  blank Lead values never overwrite anything.
 // Jitendra Varma    27-Nov-2026     The application number Auris sends is the source
 //                                  of truth: a different number on the existing
 //                                  Opportunity and on the Lead group slot is replaced
@@ -473,7 +480,8 @@ global with sharing class LeadConversionService {
             '       IsConverted, ConvertedAccountId, ConvertedContactId, ' +
             '       Organisation_Institute_Name__c, Designation__c, Admission_Year__c, ' +
             '       My_Highest_Qualification__c, Engagement_Score__c, ' +
-            '       Total_Work_Experience_Year_s__c, Owner.IsActive' +
+            '       Total_Work_Experience_Year_s__c, Owner.IsActive, ' +
+            '       Class_Pursuing__c, School__c, School_City__c, School_State2__c, City, StateCode, CountryCode' +
             groupFieldsSoql() +
             ' FROM Lead WHERE Id = \'' + leadId + '\' LIMIT 1';
     }
@@ -1279,7 +1287,8 @@ global with sharing class LeadConversionService {
                             '       Multi_Select_Lead_Source__c, Most_Recent_Lead_Source__c, Multi_Select_Lead_Sources__c, ' +
                             '       Organisation_Institute_Name__c, Designation__c, Admission_Year__c, ' +
                             '       My_Highest_Qualification__c, Engagement_Score__c, ' +
-                            '       Total_Work_Experience_Year_s__c, Call_Log_Comment__c' +
+                            '       Total_Work_Experience_Year_s__c, Call_Log_Comment__c, ' +
+                            '       Class_Pursuing__c, School__c, School_City__c, School_State2__c, City, StateCode, CountryCode' +
                             groupFieldsSoql() +
                             ' FROM Lead WHERE ConvertedAccountId = \'' + personAccountId + '\'';
                         // Modified By : Jitendra Varma | 27-Nov-2026
@@ -2915,6 +2924,9 @@ global with sharing class LeadConversionService {
         // Set Admission Year
         opp.Admission_Year__c = resolveAdmissionYear(lead, payloadMap);
 
+        // Added By : Jitendra Varma | 30-Nov-2026 - class, school & address from the Lead (SECTION 12)
+        copyLeadSchoolAddressToOpportunity(lead, opp);
+
         // Map programmes to Primary / Secondary / Ternary slots in order
         if (progs != null) {
             for (Integer pi = 0; pi < progs.size() && pi < maxPrograms; pi++) {
@@ -3107,6 +3119,9 @@ global with sharing class LeadConversionService {
         // Apply any additional fields from the payload
         updateAccountFromPayload(account, payloadMap);
 
+        // Added By : Jitendra Varma | 30-Nov-2026 - class & school from the Lead (SECTION 12)
+        copyLeadSchoolToAccount(lead, account);
+
         update account;
     }
 
@@ -3137,6 +3152,52 @@ global with sharing class LeadConversionService {
         if (payloadMap.containsKey('lastName')                    && payloadMap.get('lastName')                    != null) account.LastName                    = String.valueOf(payloadMap.get('lastName'));
     }
     // END: SECTION 11 – updateAccountFromLead & updateAccountFromPayload
+
+    // =============================================================================
+    // SECTION 12 – Lead class, school & address copied on UG conversion
+    // Added By : Jitendra Varma | 30-Nov-2026
+    // Purpose  : The Auris registration form saves these on the Lead (Auris_Form_Mapping
+    //            records Class_Pursuing, School_Name, School_City, School_State + existing City /
+    //            State / Country). On UG conversion they are copied:
+    //              Lead Class_Pursuing__c → Opportunity / Account Class_Pursuing__c
+    //              Lead School__c         → Opportunity School_Name__c / Account School_Name__pc
+    //              Lead School_City__c    → Opportunity / Account School_City__c
+    //              Lead School_State2__c  → Opportunity / Account School_State__c
+    //              Lead City / StateCode / CountryCode → Opportunity Address__c
+    //            A blank Lead value is not copied, so nothing is ever cleared.
+    //            No SOQL or DML here; the callers save the records.
+    // =============================================================================
+
+    /** Copies the Lead's non-blank class, school name / city / state and address values to a new Opportunity. */
+    @TestVisible
+    private static void copyLeadSchoolAddressToOpportunity(Lead lead, Opportunity opp) {
+        copyIfNotBlank(opp, Opportunity.Class_Pursuing__c,       lead.Class_Pursuing__c);
+        copyIfNotBlank(opp, Opportunity.School_Name__c,          lead.School__c);
+        copyIfNotBlank(opp, Opportunity.School_City__c,          lead.School_City__c);
+        copyIfNotBlank(opp, Opportunity.School_State__c,         lead.School_State2__c);
+        copyIfNotBlank(opp, Opportunity.Address__City__s,        lead.City);
+        copyIfNotBlank(opp, Opportunity.Address__CountryCode__s, lead.CountryCode);
+        copyIfNotBlank(opp, Opportunity.Address__StateCode__s,   lead.StateCode);
+    }
+
+    /** Copies the Lead's non-blank class and school name / city / state values to the Person Account. */
+    @TestVisible
+    private static void copyLeadSchoolToAccount(Lead lead, Account personAccount) {
+        copyIfNotBlank(personAccount, Account.Class_Pursuing__c, lead.Class_Pursuing__c);
+        copyIfNotBlank(personAccount, Account.School_Name__pc,   lead.School__c);
+        copyIfNotBlank(personAccount, Account.School_City__c,    lead.School_City__c);
+        copyIfNotBlank(personAccount, Account.School_State__c,   lead.School_State2__c);
+    }
+
+    /** Puts a non-blank value into the field, cut to the field length. */
+    private static void copyIfNotBlank(SObject target, Schema.SObjectField field, String value) {
+        if (String.isBlank(value)) {
+            return;
+        }
+        Integer maxLength = field.getDescribe().getLength();
+        target.put(field, (maxLength > 0 && value.length() > maxLength) ? value.left(maxLength) : value);
+    }
+    // END: SECTION 12 – Lead class, school & address copied on UG conversion
 
     public class CustomException extends Exception {}    
 

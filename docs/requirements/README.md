@@ -2,6 +2,7 @@
 
 | Type | File | Description |
 |------|------|-------------|
+| Requirements | [req_ug-school-address-conversion-api.md](req_ug-school-address-conversion-api.md) | UG Class Pursuing / School City / School State from the Auris registration form to the Lead (3 Auris_Form_Mapping records), copied with the Lead address to the new UG Opportunity and Person Account on conversion. Deployed to au-uat 2026-11-30 and au-prod 2026-12-02; waiting for Auris to send the keys. |
 | Requirements | [req_ug-returning-student-admission-year.md](req_ug-returning-student-admission-year.md) | UG returning students: new Lead + Opportunity per admission year, one person Account. Root cause of the 2027 Auris vs Salesforce gap. Deployed to au-uat and au-prod 2026-11-27; awaiting validation; clean-up of 8 students pending. |
 | Requirements | [req_ug-department-aliases.md](req_ug-department-aliases.md) | Accept both UG department names in Auris Lead selection, routing and validation. |
 | Requirements | [req_report-dashboard-restructure.md](req_report-dashboard-restructure.md) | Restructure au-prod report/dashboard folders by business unit; archive items not run in 6 months (no deletion); move Admission Year 2026 filters to 2027. Communication – Marketing Attribution AdmY2027 dashboard + 5 reports protected (always kept). Plan approved 2026-11-13; on hold until the user says to implement. |

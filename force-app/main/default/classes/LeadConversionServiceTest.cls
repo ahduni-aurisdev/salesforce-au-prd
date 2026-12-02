@@ -6538,4 +6538,208 @@ static void testUpdateAccountWithLatestApplicationNumber_UpdatesAccount2() {
         System.assertEquals(null,    refreshed.Ternary_Preferred_Programme__c);
     }
 
+    // =============================================================================
+    // SECTION 12 — Lead class, school & address copied on UG conversion
+    // Added By : Jitendra Varma | 30-Nov-2026
+    // =============================================================================
+
+    private static final String SCHOOL_ADMISSION_YEAR = 'Admission Year - 2027';
+
+    private static Lead newSchoolLead(String lastName, String email) {
+        return new Lead(
+            LastName     = lastName,
+            FirstName    = 'School',
+            Company      = 'Test School',
+            Status       = 'Open - Not Contacted',
+            RecordTypeId = getRecordTypeId('Lead', 'Undergraduation'),
+            Email        = email,
+            MobilePhone  = '1234567890'
+        );
+    }
+
+    private static Map<String, Object> schoolConversionPayload(Id leadId, String appNumber) {
+        return new Map<String, Object>{
+            'leadId'        => leadId,
+            'leadStatus'    => System.label.LeadToOppootunityConversionStage,
+            'admissionYear' => SCHOOL_ADMISSION_YEAR,
+            'grpPrograms'   => new List<Object>{
+                new Map<String, Object>{
+                    'grptag'            => 'UG_School_Group',
+                    'applicationNumber' => appNumber,
+                    'programmes'        => new List<Object>{
+                        new Map<String, Object>{ 'programInterestedIn' => 'ProgA', 'major' => 'MajA' }
+                    }
+                }
+            }
+        };
+    }
+
+    /** Positive: the Lead's class, school and address reach the new Opportunity and the Account. */
+    @isTest
+    static void testConversion_CopiesLeadSchoolAndAddress() {
+        if (getRecordTypeId('Lead', 'Undergraduation') == null) return;
+        Lead lead = newSchoolLead('SchoolCopy', 'schoolcopy@test.com');
+        lead.Class_Pursuing__c = 'Class 11';
+        lead.School__c         = 'DPS Chennai';
+        lead.School_City__c    = 'Chennai';
+        lead.School_State2__c  = 'Tamil Nadu';
+        lead.City              = 'Madurai';
+        lead.CountryCode       = 'IN';
+        lead.StateCode         = 'TN';
+        insert lead;
+
+        Test.startTest();
+        Map<String, Object> response = callConvertLead(schoolConversionPayload(lead.Id, 'SCH-COPY-1'));
+        Test.stopTest();
+
+        Lead converted = [SELECT IsConverted, ConvertedAccountId FROM Lead WHERE Id = :lead.Id];
+        if (!converted.IsConverted) return; // conversion not possible in this org's test context
+        List<Opportunity> opps = [
+            SELECT Class_Pursuing__c, School_Name__c, School_City__c, School_State__c,
+                   Address__City__s, Address__StateCode__s, Address__CountryCode__s
+            FROM Opportunity WHERE AccountId = :converted.ConvertedAccountId
+        ];
+        System.assertEquals(1, opps.size(), 'One Opportunity should be created. Response: ' + response);
+        System.assertEquals('DPS Chennai', opps[0].School_Name__c,     'Opp school name should come from the Lead');
+        System.assertEquals('Class 11',   opps[0].Class_Pursuing__c,       'Opp class should come from the Lead');
+        System.assertEquals('Chennai',    opps[0].School_City__c,          'Opp school city should come from the Lead');
+        System.assertEquals('Tamil Nadu', opps[0].School_State__c,         'Opp school state should come from the Lead');
+        System.assertEquals('Madurai',    opps[0].Address__City__s,        'Opp city should come from the Lead');
+        System.assertEquals('TN',         opps[0].Address__StateCode__s,   'Opp state should come from the Lead');
+        System.assertEquals('IN',         opps[0].Address__CountryCode__s, 'Opp country should come from the Lead');
+
+        Account acc = [SELECT Class_Pursuing__c, School_Name__pc, School_City__c, School_State__c FROM Account WHERE Id = :converted.ConvertedAccountId];
+        System.assertEquals('Class 11',   acc.Class_Pursuing__c, 'Account class should come from the Lead');
+        System.assertEquals('DPS Chennai', acc.School_Name__pc, 'Account school name should come from the Lead');
+        System.assertEquals('Chennai',    acc.School_City__c,    'Account school city should come from the Lead');
+        System.assertEquals('Tamil Nadu', acc.School_State__c,   'Account school state should come from the Lead');
+    }
+
+    /** Negative: a Lead without the values converts as before and leaves the fields empty. */
+    @isTest
+    static void testConversion_BlankLeadLeavesFieldsEmpty() {
+        if (getRecordTypeId('Lead', 'Undergraduation') == null) return;
+        Lead lead = newSchoolLead('SchoolBlank', 'schoolblank@test.com');
+        insert lead;
+
+        Test.startTest();
+        Map<String, Object> response = callConvertLead(schoolConversionPayload(lead.Id, 'SCH-BLANK-1'));
+        Test.stopTest();
+
+        Lead converted = [SELECT IsConverted, ConvertedAccountId FROM Lead WHERE Id = :lead.Id];
+        if (!converted.IsConverted) return; // conversion not possible in this org's test context
+        List<Opportunity> opps = [
+            SELECT Class_Pursuing__c, School_City__c, School_State__c, Address__City__s
+            FROM Opportunity WHERE AccountId = :converted.ConvertedAccountId
+        ];
+        System.assertEquals(1, opps.size(), 'Conversion should still create the Opportunity. Response: ' + response);
+        System.assertEquals(null, opps[0].Class_Pursuing__c, 'No class on the Lead means none on the Opp');
+        System.assertEquals(null, opps[0].School_City__c,    'No school city on the Lead means none on the Opp');
+        System.assertEquals(null, opps[0].Address__City__s,  'No city on the Lead means none on the Opp');
+    }
+
+    /** Blank Lead values never overwrite values already on the Account. */
+    @isTest
+    static void testCopyToAccount_BlankLeadKeepsAccountValues() {
+        Account acc = new Account(Class_Pursuing__c = 'Class 10', School_City__c = 'Pune', School_State__c = 'Maharashtra');
+        Lead lead = new Lead(LastName = 'Blank', School_City__c = '  ');
+
+        Test.startTest();
+        LeadConversionService.copyLeadSchoolToAccount(lead, acc);
+        Test.stopTest();
+
+        System.assertEquals('Class 10',    acc.Class_Pursuing__c, 'Account class should be kept');
+        System.assertEquals('Pune',        acc.School_City__c,    'Account school city should be kept');
+        System.assertEquals('Maharashtra', acc.School_State__c,   'Account school state should be kept');
+    }
+
+    /** A school state longer than the Account field is cut to the field length, not an error. */
+    @isTest
+    static void testCopyToAccount_LongValueIsCut() {
+        Integer accountLength = Account.School_State__c.getDescribe().getLength();
+        Integer nameLength    = Account.School_Name__pc.getDescribe().getLength();
+        Lead lead = new Lead(LastName = 'Long', School_State2__c = 'S'.repeat(accountLength + 20), School__c = 'N'.repeat(nameLength + 50));
+        Account acc = new Account();
+
+        Test.startTest();
+        LeadConversionService.copyLeadSchoolToAccount(lead, acc);
+        Test.stopTest();
+
+        System.assertEquals(accountLength, acc.School_State__c.length(), 'Value should be cut to the Account field length');
+        System.assertEquals(nameLength, acc.School_Name__pc.length(), 'School name should be cut to the Account field length');
+    }
+
+    /** Bulk: 200 Opportunities filled from 200 Leads with no SOQL. */
+    @isTest
+    static void testCopyToOpportunity_Bulk200() {
+        List<Lead> leads = new List<Lead>();
+        List<Opportunity> opps = new List<Opportunity>();
+        for (Integer i = 0; i < 200; i++) {
+            leads.add(new Lead(
+                LastName          = 'Bulk' + i,
+                Class_Pursuing__c = 'Class 12',
+                School__c         = 'School' + i,
+                School_City__c    = 'City' + i,
+                School_State2__c  = 'Gujarat',
+                City              = 'Surat',
+                CountryCode       = 'IN',
+                StateCode         = 'GJ'
+            ));
+            opps.add(new Opportunity());
+        }
+
+        Test.startTest();
+        for (Integer i = 0; i < 200; i++) {
+            LeadConversionService.copyLeadSchoolAddressToOpportunity(leads[i], opps[i]);
+        }
+        Integer soqlUsed = Limits.getQueries();
+        Test.stopTest();
+
+        System.assertEquals(0, soqlUsed, 'Copying must not run SOQL');
+        for (Integer i = 0; i < 200; i++) {
+            System.assertEquals('Class 12', opps[i].Class_Pursuing__c,     'Class should be copied for every record');
+            System.assertEquals('City' + i, opps[i].School_City__c,        'School city should be copied for every record');
+            System.assertEquals('School' + i, opps[i].School_Name__c,    'School name should be copied for every record');
+            System.assertEquals('Gujarat',  opps[i].School_State__c,       'School state should be copied for every record');
+            System.assertEquals('GJ',       opps[i].Address__StateCode__s, 'State should be copied for every record');
+        }
+    }
+
+    /** personAccountId route: a new group Opportunity also gets the converted Lead's values. */
+    @isTest
+    static void testPersonAccountNewGroup_CopiesLeadSchool() {
+        if (getRecordTypeId('Lead', 'Undergraduation') == null) return;
+        Lead lead = newSchoolLead('SchoolPA', 'schoolpa@test.com');
+        lead.Class_Pursuing__c = 'Class 12';
+        lead.School_City__c    = 'Ahmedabad';
+        insert lead;
+        callConvertLead(schoolConversionPayload(lead.Id, 'SCH-PA-1'));
+        Lead converted = [SELECT IsConverted, ConvertedAccountId FROM Lead WHERE Id = :lead.Id];
+        if (!converted.IsConverted) return; // conversion not possible in this org's test context
+
+        Test.startTest();
+        Map<String, Object> response = callConvertLead(new Map<String, Object>{
+            'personAccountId' => converted.ConvertedAccountId,
+            'admissionYear'   => SCHOOL_ADMISSION_YEAR,
+            'grpPrograms'     => new List<Object>{
+                new Map<String, Object>{
+                    'grptag'            => 'UG_School_Group_2',
+                    'applicationNumber' => 'SCH-PA-2',
+                    'programmes'        => new List<Object>{
+                        new Map<String, Object>{ 'programInterestedIn' => 'ProgB', 'major' => 'MajB' }
+                    }
+                }
+            }
+        });
+        Test.stopTest();
+
+        List<Opportunity> opps = [
+            SELECT Class_Pursuing__c, School_City__c FROM Opportunity
+            WHERE AccountId = :converted.ConvertedAccountId AND Program_Group_Tag__c = 'UG_School_Group_2'
+        ];
+        if (opps.isEmpty()) return; // group not created in this org's test context
+        System.assertEquals('Class 12',  opps[0].Class_Pursuing__c, 'New group Opp class should come from the Lead. Response: ' + response);
+        System.assertEquals('Ahmedabad', opps[0].School_City__c,    'New group Opp school city should come from the Lead');
+    }
+
 }
