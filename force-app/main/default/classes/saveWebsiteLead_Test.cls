@@ -429,4 +429,143 @@ public class saveWebsiteLead_Test {
         saveWebsiteLead.saveLead();
 
     }
+
+    /**
+    * @description
+    * A phone that already starts with '+' keeps its own country code: only the
+    * non-digits are removed and no country code is added again.
+    */
+    @IsTest
+    static void testFormatPayloadPhoneKeepsPlusNumber() {
+        Test.startTest();
+        String indian = saveWebsiteLead.formatPayloadPhone('IN', '+919978755131');
+        String spaced = saveWebsiteLead.formatPayloadPhone('India', ' +91 99787-55131 ');
+        String foreign = saveWebsiteLead.formatPayloadPhone('IN', '+447887139054');
+        Test.stopTest();
+
+        System.assertEquals('+919978755131', indian, 'A +91 phone must not get 91 added again');
+        System.assertEquals('+919978755131', spaced, 'Spaces and dashes must be removed from a + phone');
+        System.assertEquals('+447887139054', foreign, 'A + phone must keep its own country code');
+    }
+
+    /**
+    * @description
+    * A phone without '+' still gets the country code prefixed, as before.
+    */
+    @IsTest
+    static void testFormatPayloadPhoneAddsCountryCode() {
+        Test.startTest();
+        String formatted = saveWebsiteLead.formatPayloadPhone('IN', '9978755131');
+        Test.stopTest();
+
+        System.assertEquals('919978755131', formatted, 'A 10-digit phone must get the 91 country code prefixed');
+    }
+
+    /**
+    * @description
+    * End to end: an Executive Education website enquiry sent with '+91' and no country
+    * is saved with the phone '+919978755131', not '91919978755131'.
+    */
+    @IsTest
+    static void testSaveLeadWithPlusPhoneNotDoubled() {
+        RestRequest req = new RestRequest();
+        RestResponse res = new RestResponse();
+        req.requestUri = '/services/apexrest/saveLead/';
+        req.httpMethod = 'POST';
+        req.requestBody = Blob.valueOf('{"department":"Executive Education","typeOfForm":"Website_ExecEDQueries","firstName":"Plus","lastName":"Phone","email":"plus.phone@example.com","phone":"+919978755131","country":null,"city":"Kishtwar","state":"Jammu and Kashmir","programmeInterestedIn":"Fin4NonFin"}');
+        RestContext.request = req;
+        RestContext.response = res;
+
+        Test.startTest();
+        saveWebsiteLead.saveLead();
+        Test.stopTest();
+
+        List<Lead> leads = [SELECT Phone FROM Lead WHERE Email = 'plus.phone@example.com'];
+        System.assertEquals(1, leads.size(), 'Exactly one Lead must be created: ' + res.responseBody.toString());
+        System.assertEquals('+919978755131', leads[0].Phone, 'Phone sent with +91 must be saved once with +91');
+    }
+
+    /**
+    * @description
+    * getPayloadLeadSource reads the key in any case and ignores blank and AURIS values.
+    */
+    @IsTest
+    static void testGetPayloadLeadSource() {
+        Test.startTest();
+        String exact = saveWebsiteLead.getPayloadLeadSource(new Map<String, Object>{ 'leadSource' => 'LandingPage' });
+        String otherCase = saveWebsiteLead.getPayloadLeadSource(new Map<String, Object>{ 'Leadsource' => ' LandingPage ' });
+        String blank = saveWebsiteLead.getPayloadLeadSource(new Map<String, Object>{ 'leadSource' => '' });
+        String auris = saveWebsiteLead.getPayloadLeadSource(new Map<String, Object>{ 'leadSource' => 'Auris' });
+        String missing = saveWebsiteLead.getPayloadLeadSource(new Map<String, Object>{ 'campaignSource' => 'Website' });
+        Test.stopTest();
+
+        System.assertEquals('LandingPage', exact, 'leadSource must be read');
+        System.assertEquals('LandingPage', otherCase, 'Leadsource (other case) must be read and trimmed');
+        System.assertEquals(null, blank, 'A blank lead source must be ignored');
+        System.assertEquals(null, auris, 'The retired AURIS lead source must be ignored');
+        System.assertEquals(null, missing, 'No lead source key must return null');
+    }
+
+    /**
+    * @description
+    * New Lead: the request's lead source is saved as LeadSource; without it the
+    * form's group (Website_ExecEDQueries) is saved as before.
+    */
+    @IsTest
+    static void testSaveLeadUsesRequestLeadSource() {
+        RestContext.response = new RestResponse();
+        RestRequest withSource = new RestRequest();
+        withSource.requestUri = '/services/apexrest/saveLead/';
+        withSource.httpMethod = 'POST';
+        withSource.requestBody = Blob.valueOf('{"department":"Executive Education","typeOfForm":"Website_ExecEDQueries","firstName":"Source","lastName":"Sent","email":"source.sent@example.com","phone":"9000000001","programmeInterestedIn":"Fin4NonFin","Leadsource":"LandingPage"}');
+
+        RestRequest withoutSource = new RestRequest();
+        withoutSource.requestUri = '/services/apexrest/saveLead/';
+        withoutSource.httpMethod = 'POST';
+        withoutSource.requestBody = Blob.valueOf('{"department":"Executive Education","typeOfForm":"Website_ExecEDQueries","firstName":"Source","lastName":"Missing","email":"source.missing@example.com","phone":"9000000002","programmeInterestedIn":"Fin4NonFin"}');
+
+        Test.startTest();
+        RestContext.request = withSource;
+        saveWebsiteLead.saveLead();
+        RestContext.response = new RestResponse();
+        RestContext.request = withoutSource;
+        saveWebsiteLead.saveLead();
+        Test.stopTest();
+
+        Lead sent = [SELECT LeadSource FROM Lead WHERE Email = 'source.sent@example.com' LIMIT 1];
+        Lead missing = [SELECT LeadSource FROM Lead WHERE Email = 'source.missing@example.com' LIMIT 1];
+        System.assertEquals('LandingPage', sent.LeadSource, 'The request lead source must be saved as LeadSource');
+        System.assertEquals('Website_ExecEDQueries', missing.LeadSource, 'Without a request lead source the form group must be saved');
+    }
+
+    /**
+    * @description
+    * Duplicate Lead: a repeat submission with a lead source updates LeadSource to it.
+    */
+    @IsTest
+    static void testDuplicateLeadUsesRequestLeadSource() {
+        String body = '{"department":"Executive Education","typeOfForm":"Website_ExecEDQueries","firstName":"Repeat","lastName":"Visitor","email":"repeat.visitor@example.com","phone":"+919000000003","programmeInterestedIn":"Fin4NonFin"';
+        RestContext.response = new RestResponse();
+        RestRequest first = new RestRequest();
+        first.requestUri = '/services/apexrest/saveLead/';
+        first.httpMethod = 'POST';
+        first.requestBody = Blob.valueOf(body + '}');
+        RestContext.request = first;
+        saveWebsiteLead.saveLead();
+
+        RestRequest second = new RestRequest();
+        second.requestUri = '/services/apexrest/saveLead/';
+        second.httpMethod = 'POST';
+        second.requestBody = Blob.valueOf(body + ',"leadSource":"LandingPage"}');
+
+        Test.startTest();
+        RestContext.response = new RestResponse();
+        RestContext.request = second;
+        saveWebsiteLead.saveLead();
+        Test.stopTest();
+
+        List<Lead> leads = [SELECT LeadSource FROM Lead WHERE Email = 'repeat.visitor@example.com'];
+        System.assertEquals(1, leads.size(), 'The repeat submission must update the existing Lead, not create another');
+        System.assertEquals('LandingPage', leads[0].LeadSource, 'The repeat submission lead source must be saved on the existing Lead');
+    }
 }

@@ -14,6 +14,12 @@
 @RestResource(urlMapping='/saveLead/*')
 global with sharing class saveWebsiteLead {
 
+    /** Request key for the lead source (matched case-insensitively). */
+    private static final String PAYLOAD_KEY_LEAD_SOURCE = 'leadSource';
+
+    /** Retired lead source value that must never be saved again. */
+    private static final String RETIRED_LEAD_SOURCE_AURIS = 'AURIS';
+
     /**
      * ****************************************************************************************
      * Method Name   : saveLead
@@ -384,6 +390,11 @@ global with sharing class saveWebsiteLead {
         if (leadSourceGroupMapping.containsKey(typeOfForm)) {
             newLead.LeadSource = leadSourceGroupMapping.get(typeOfForm);
         }
+        // The request's own lead source, when sent, takes priority over the form's group
+        String payloadLeadSource = getPayloadLeadSource(payloadMap);
+        if (payloadLeadSource != null) {
+            newLead.LeadSource = payloadLeadSource;
+        }
         if (String.isBlank((String) newLead.get('lastName'))) {
             newLead.LastName = '.';
         }
@@ -403,7 +414,7 @@ global with sharing class saveWebsiteLead {
 
         if (payloadMap.containsKey('phone') && payloadMap.get('phone') != null) {
             if (payloadMap.containsKey('country') && payloadMap.get('country') != null && countryLength > 0 && payloadMap.get('country') != newLead.Country) {
-                newLead.Phone = LeadPhoneUpdater.generatePhoneNumberWithCountryCode(country, (String) payloadMap.get('phone'));
+                newLead.Phone = formatPayloadPhone(country, (String) payloadMap.get('phone'));
                 newLead.Country = (String) payloadMap.get('country');
                 if (payloadMap.containsKey('state') && payloadMap.get('state') != null && payloadMap.get('state') != newLead.State) {
                     newLead.State = (String) payloadMap.get('state');
@@ -527,6 +538,11 @@ global with sharing class saveWebsiteLead {
                 if (leadSourceGroupMapping.containsKey(leadParams.typeOfForm)) {
                     newLead.LeadSource = leadSourceGroupMapping.get(leadParams.typeOfForm);
                 }
+                // The request's own lead source, when sent, takes priority over the form's group
+                String payloadLeadSource = getPayloadLeadSource(leadParams.params);
+                if (payloadLeadSource != null) {
+                    newLead.LeadSource = payloadLeadSource;
+                }
                 // Assign to Multi_Select_Lead_Source__c if LeadSource is set
                 if (newLead.LeadSource != null) {
                     newLead.Multi_Select_Lead_Source__c = newLead.LeadSource;
@@ -550,9 +566,9 @@ global with sharing class saveWebsiteLead {
                 }
                 if (leadParams.params.containsKey('phone') && leadParams.params.get('phone') != null) {
                     if (leadParams.params.containsKey('country') && leadParams.params.get('country') != null && countryLength > 0) {
-                        newLead.Phone = LeadPhoneUpdater.generatePhoneNumberWithCountryCode(country, (String) leadParams.params.get('phone'));
+                        newLead.Phone = formatPayloadPhone(country, (String) leadParams.params.get('phone'));
                     } else {
-                        newLead.Phone = LeadPhoneUpdater.generatePhoneNumberWithCountryCode('IN', (String) leadParams.params.get('phone'));
+                        newLead.Phone = formatPayloadPhone('IN', (String) leadParams.params.get('phone'));
                     }
                 }
             }
@@ -578,6 +594,56 @@ global with sharing class saveWebsiteLead {
         } catch (Exception e) {
             throw new CustomException('Error creating Lead record: ' + e.getMessage());
         }
+    }
+
+    /**
+     * ****************************************************************************************
+     * Method Name  : getPayloadLeadSource
+     * Modified By  : Jitendra Varma | 03-Dec-2026
+     * Description  : Returns the lead source sent in the request (key 'leadSource', any
+     *                case, e.g. 'Leadsource'), trimmed. Returns null when it is not sent,
+     *                is blank, or is the retired value AURIS; the caller then keeps the
+     *                form's LeadSourceGroup__c as LeadSource.
+     * @param payloadMap  Payload map from the REST API request
+     * @return            Lead source from the request, or null
+     * ****************************************************************************************
+     */
+    public static String getPayloadLeadSource(Map<String, Object> payloadMap) {
+        for (String key : payloadMap.keySet()) {
+            if (!key.equalsIgnoreCase(PAYLOAD_KEY_LEAD_SOURCE) || payloadMap.get(key) == null) {
+                continue;
+            }
+            String leadSource = String.valueOf(payloadMap.get(key)).trim();
+            // AURIS is a retired value: Salesforce saves any case of it as AURIS, which must
+            // not appear as a lead source again (same rule as saveWebTo_YourProfileData)
+            if (String.isBlank(leadSource) || leadSource.equalsIgnoreCase(RETIRED_LEAD_SOURCE_AURIS)) {
+                return null;
+            }
+            return leadSource;
+        }
+        return null;
+    }
+
+    /**
+     * ****************************************************************************************
+     * Method Name  : formatPayloadPhone
+     * Modified By  : Jitendra Varma | 03-Dec-2026
+     * Description  : Formats the payload phone for the Lead. A phone that starts with '+'
+     *                already carries its own country code ('+919978755131'), so it is kept
+     *                as '+' + digits; prefixing the country code again saved it as
+     *                '91919978755131'. Any other phone gets the country code as before.
+     * @param country  Country name or ISO code used to look up the dialing code
+     * @param phone    Phone as received in the payload
+     * @return         Formatted phone
+     * ****************************************************************************************
+     */
+    public static String formatPayloadPhone(String country, String phone) {
+        String trimmedPhone = phone.trim();
+        String digits = trimmedPhone.replaceAll('\\D', '');
+        if (trimmedPhone.startsWith('+') && String.isNotBlank(digits)) {
+            return '+' + digits;
+        }
+        return LeadPhoneUpdater.generatePhoneNumberWithCountryCode(country, phone);
     }
 
     /**
