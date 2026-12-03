@@ -14,7 +14,7 @@
     <cachePublicVisualforcePagesInProxyServers>false</cachePublicVisualforcePagesInProxyServers>
     <clickjackProtectionLevel>SameOriginOnly</clickjackProtectionLevel>
     <contentSniffingProtection>true</contentSniffingProtection>
-    <description>WhatsApp Template Manager: create and list WhatsApp templates on Meta. Public page unlocked by the admin key in custom setting WA_Admin_Key__c. Switch off with FeatureFlag.WA_Template_Manager.</description>
+    <description>WhatsApp Template Manager: create and list WhatsApp templates on Meta. Public page unlocked by an access key from custom setting WA_Access_Key__c. Switch off with FeatureFlag.WA_Template_Manager.</description>
     <enableAuraRequests>false</enableAuraRequests>
     <fileNotFoundPage>FileNotFound</fileNotFoundPage>
     <genericErrorPage>Exception</genericErrorPage>

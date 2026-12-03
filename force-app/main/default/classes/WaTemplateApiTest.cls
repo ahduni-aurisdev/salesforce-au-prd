@@ -3,8 +3,8 @@
  *              response shape and HTTP status codes. Callouts are mocked with WaGraphMock.
  * @author AU Development Team
  * @date 2026-11-26
- * @version 1.0
- * @lastModified 2026-11-26
+ * @version 2.0
+ * @lastModified 2026-12-03
  */
 @IsTest
 private class WaTemplateApiTest {
@@ -70,7 +70,7 @@ private class WaTemplateApiTest {
     @IsTest
     static void keyNotConfiguredReturns503() {
         WaTestSupport.configure();
-        WaConfigSelector.adminKeyOverride = '';
+        WaConfigSelector.accessKeysOverride = new List<WA_Access_Key__c>();
         WaTestSupport.request('GET', params('wabas'), null);
 
         WaTemplateApi.handleGet();
@@ -150,11 +150,12 @@ private class WaTemplateApiTest {
             Assert.areEqual(200, RestContext.response.statusCode, 'create should return 200');
             Assert.areEqual('PENDING', body.get('status'), 'Meta status should be returned');
             Assert.areEqual('5550001', body.get('id'), 'Meta id should be returned');
-            List<WA_Template_Log__c> logs = [SELECT Template_Name__c, Language__c, Category__c, Status__c, WABA_Id__c, Action__c FROM WA_Template_Log__c WHERE Meta_Template_Id__c = '5550001'];
+            List<WA_Template_Log__c> logs = [SELECT Template_Name__c, Language__c, Category__c, Status__c, WABA_Id__c, Action__c, Access_Key_Name__c FROM WA_Template_Log__c WHERE Meta_Template_Id__c = '5550001'];
             Assert.areEqual(1, logs.size(), 'One create log should be written with the guest permission set');
             Assert.areEqual('admission_open_2027', logs[0].Template_Name__c, 'Log keeps the template name');
             Assert.areEqual('Create', logs[0].Action__c, 'Log action is Create');
             Assert.areEqual(WaTestSupport.WABA_ACTIVE, logs[0].WABA_Id__c, 'Log keeps the WABA ID');
+            Assert.areEqual(WaTestSupport.KEY_NAME_ALL, logs[0].Access_Key_Name__c, 'Log keeps the access key name, never the key');
             Assert.areEqual(0, [SELECT COUNT() FROM API_Log__c], 'No failure logged on success');
         }
     }
@@ -228,6 +229,33 @@ private class WaTemplateApiTest {
         Map<String, Object> body = WaTestSupport.responseBody();
         Assert.areEqual(200, RestContext.response.statusCode, 'upload should return 200');
         Assert.areEqual('4::aW1hZ2UvcG5n:ARhandle', body.get('header_handle'), 'Handle from Meta should be returned');
+    }
+
+    @IsTest
+    static void limitedKeyOnlySeesAndUsesItsNumbers() {
+        WaTestSupport.configure();
+        WaGraphMock mock = new WaGraphMock();
+        Test.setMock(HttpCalloutMock.class, mock);
+        RestRequest request = WaTestSupport.request('GET', params('wabas'), null);
+        request.headers.put(WaAuthService.HEADER_ADMIN_KEY, WaTestSupport.LIMITED_KEY);
+
+        WaTemplateApi.handleGet();
+
+        List<Object> accounts = (List<Object>) WaTestSupport.responseBody().get('accounts');
+        Assert.areEqual(1, accounts.size(), 'A limited key sees only its own number');
+        Assert.areEqual(WaTestSupport.WABA_SECOND, ((Map<String, Object>) accounts[0]).get('wabaId'), 'The allowed number is returned');
+
+        request = WaTestSupport.request('GET', new Map<String, String>{ 'action' => 'list', 'wabaId' => WaTestSupport.WABA_ACTIVE }, null);
+        request.headers.put(WaAuthService.HEADER_ADMIN_KEY, WaTestSupport.LIMITED_KEY);
+        WaTemplateApi.handleGet();
+        Assert.areEqual(403, RestContext.response.statusCode, 'Listing a number outside the key is 403');
+
+        request = WaTestSupport.request('POST', new Map<String, String>{ 'action' => 'create', 'wabaId' => WaTestSupport.WABA_ACTIVE }, Blob.valueOf(WaTestSupport.marketingTemplateJson()));
+        request.headers.put(WaAuthService.HEADER_ADMIN_KEY, WaTestSupport.LIMITED_KEY);
+        WaTemplateApi.handlePost();
+        Assert.areEqual(403, RestContext.response.statusCode, 'Creating on a number outside the key is 403');
+        Assert.areEqual(0, mock.requests.size(), 'Refused requests never reach Meta');
+        Assert.areEqual(0, [SELECT COUNT() FROM API_Log__c], 'Access refusals are user errors, not system failures');
     }
 
     @IsTest

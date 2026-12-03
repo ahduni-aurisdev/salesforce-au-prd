@@ -1,15 +1,23 @@
 /**
  * @description Shared test setup for the WhatsApp Template Manager: in-memory configuration through the
  *              @TestVisible overrides (no dependency on real custom metadata or custom setting records),
+ *              access keys (one with all numbers, one limited to WABA_SECOND, one inactive),
  *              REST context builders and sample Meta payloads.
  * @author AU Development Team
  * @date 2026-11-26
- * @version 1.0
- * @lastModified 2026-11-26
+ * @version 2.0
+ * @lastModified 2026-12-03
  */
 @IsTest
 public class WaTestSupport {
+    /** Key of the 'Test_All_Numbers' row (All Numbers ticked). Sent by request() by default. */
     public static final String ADMIN_KEY = 'test-admin-key-7f3a9c';
+    public static final String KEY_NAME_ALL = 'Test_All_Numbers';
+    /** Key of the 'Test_Admissions' row, limited to WABA_SECOND. */
+    public static final String LIMITED_KEY = 'test-limited-key-2b8d41';
+    public static final String KEY_NAME_LIMITED = 'Test_Admissions';
+    /** Key of an inactive row: must never sign in. */
+    public static final String INACTIVE_KEY = 'test-inactive-key-90ce17';
     public static final String WABA_ACTIVE = '111111111111111';
     public static final String WABA_SECOND = '222222222222222';
     public static final String WABA_INACTIVE = '333333333333333';
@@ -17,17 +25,32 @@ public class WaTestSupport {
     public static final String GRAPH_VERSION = 'v27.0';
 
     /**
-     * @description Feature on, admin key set, Default settings and three accounts (two active).
+     * @description Feature on, three access keys, Default settings and three accounts (two active).
      */
     public static void configure() {
         FeatureFlagService.testOverrides.put(WaAuthService.FEATURE_FLAG, true);
-        WaConfigSelector.adminKeyOverride = ADMIN_KEY;
+        WaConfigSelector.accessKeysOverride = new List<WA_Access_Key__c>{
+            new WA_Access_Key__c(Name = KEY_NAME_ALL, Key__c = ADMIN_KEY, Active__c = true, All_Numbers__c = true),
+            new WA_Access_Key__c(Name = KEY_NAME_LIMITED, Key__c = LIMITED_KEY, Active__c = true, All_Numbers__c = false, WABA_Ids__c = WABA_SECOND),
+            new WA_Access_Key__c(Name = 'Test_Inactive', Key__c = INACTIVE_KEY, Active__c = false, All_Numbers__c = true)
+        };
         WaConfigSelector.settingOverride = new WA_Setting__mdt(App_Id__c = APP_ID, Graph_Version__c = GRAPH_VERSION);
         WaConfigSelector.accountsOverride = new List<WA_Account__mdt>{
             new WA_Account__mdt(WABA_Id__c = WABA_SECOND, Display_Label__c = 'AU Admissions (+91 90000 00002)', Active__c = true, Sort_Order__c = 2),
             new WA_Account__mdt(WABA_Id__c = WABA_INACTIVE, Display_Label__c = 'Old Number (+91 90000 00003)', Active__c = false, Sort_Order__c = 0),
             new WA_Account__mdt(WABA_Id__c = WABA_ACTIVE, Display_Label__c = 'Ahmedabad University (+91 90000 00001)', Active__c = true, Sort_Order__c = 1)
         };
+    }
+
+    /**
+     * @description A grant for every number, for service-level tests that don't go through sign-in.
+     * @return access grant named KEY_NAME_ALL
+     */
+    public static WaAuthService.AccessGrant grantAll() {
+        WaAuthService.AccessGrant grant = new WaAuthService.AccessGrant();
+        grant.keyName = KEY_NAME_ALL;
+        grant.allNumbers = true;
+        return grant;
     }
 
     /**

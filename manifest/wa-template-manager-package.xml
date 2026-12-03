@@ -29,6 +29,7 @@
         <name>CustomMetadata</name>
     </types>
     <types>
+        <members>WA_Access_Key__c</members>
         <members>WA_Account__mdt</members>
         <members>WA_Admin_Key__c</members>
         <members>WA_Setting__mdt</members>

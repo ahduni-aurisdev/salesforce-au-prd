@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WABA_Ids__c</fullName>
+    <description>WhatsApp Business Account IDs this key can use, separated by commas. IDs that are not an active WA Account are ignored. Not used when All Numbers is ticked.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>WABA IDs from WA Account, separated by commas, e.g. 1713881949478678,722802934206156</inlineHelpText>
+    <label>WABA IDs</label>
+    <required>false</required>
+    <type>TextArea</type>
+</CustomField>

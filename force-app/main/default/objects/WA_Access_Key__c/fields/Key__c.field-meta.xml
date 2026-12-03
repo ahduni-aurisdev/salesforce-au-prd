@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Key__c</fullName>
+    <description>Secret typed on the sign-in screen. Plain text by user decision (2026-11-26). Must be unique across rows: a key found on more than one active row is refused.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Use a long random value (at least 16 characters) and give it only to the people named in this row. Changing it signs them out on their next action.</inlineHelpText>
+    <label>Key</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

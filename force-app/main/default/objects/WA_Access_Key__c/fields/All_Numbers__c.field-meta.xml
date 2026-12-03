@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Numbers__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When ticked, the key can use every active WA Account, including accounts added later. WABA IDs is then ignored.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Tick to give this key every active WhatsApp number, including numbers added later.</inlineHelpText>
+    <label>All Numbers</label>
+    <type>Checkbox</type>
+</CustomField>

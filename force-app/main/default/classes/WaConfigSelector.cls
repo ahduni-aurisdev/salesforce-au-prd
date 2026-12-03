@@ -1,12 +1,12 @@
 /**
  * @description Reads WhatsApp Template Manager configuration: WA_Setting__mdt (app ID, Graph version),
- *              WA_Account__mdt (allowed WABAs) and the WA_Admin_Key__c custom setting. No SOQL is used
- *              (getInstance / getAll / getOrgDefaults), so no query limits are consumed.
+ *              WA_Account__mdt (allowed WABAs) and the WA_Access_Key__c list custom setting. No SOQL is used
+ *              (getInstance / getAll), so no query limits are consumed.
  *              Tests set the @TestVisible overrides so they never depend on real records.
  * @author AU Development Team
  * @date 2026-11-26
- * @version 1.0
- * @lastModified 2026-11-26
+ * @version 1.1
+ * @lastModified 2026-12-03
  */
 public with sharing class WaConfigSelector {
     public static final String SETTING_RECORD_NAME = 'Default';
@@ -17,7 +17,7 @@ public with sharing class WaConfigSelector {
     @TestVisible
     private static List<WA_Account__mdt> accountsOverride;
     @TestVisible
-    private static String adminKeyOverride;
+    private static List<WA_Access_Key__c> accessKeysOverride;
 
     /**
      * @description Returns the Default settings record, or null when it does not exist.
@@ -64,15 +64,18 @@ public with sharing class WaConfigSelector {
     }
 
     /**
-     * @description Returns the admin key from the org default of WA_Admin_Key__c.
-     * @return the key, or null when it has not been set
+     * @description Returns the access keys that can sign in: Active__c ticked and Key__c not blank.
+     * @return active WA_Access_Key__c rows (any order)
      */
-    public static String getAdminKey() {
-        if (adminKeyOverride != null) {
-            return adminKeyOverride;
+    public static List<WA_Access_Key__c> getActiveAccessKeys() {
+        List<WA_Access_Key__c> source = accessKeysOverride != null ? accessKeysOverride : WA_Access_Key__c.getAll().values();
+        List<WA_Access_Key__c> active = new List<WA_Access_Key__c>();
+        for (WA_Access_Key__c accessKey : source) {
+            if (accessKey.Active__c == true && String.isNotBlank(accessKey.Key__c)) {
+                active.add(accessKey);
+            }
         }
-        WA_Admin_Key__c setting = WA_Admin_Key__c.getOrgDefaults();
-        return setting == null ? null : setting.Key__c;
+        return active;
     }
 
     private class AccountComparator implements Comparator<WA_Account__mdt> {

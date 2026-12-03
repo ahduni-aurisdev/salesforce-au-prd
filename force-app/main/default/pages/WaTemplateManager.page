@@ -332,12 +332,12 @@ dialog::backdrop { background: rgba(8, 12, 14, 0.55); }
     <form id="signin-form" class="signin" novalidate="novalidate" autocomplete="off">
       <div class="brand-mark" data-icon="lock" data-size="22"></div>
       <h1>Sign in</h1>
-      <p class="lead">Enter the admin key to view and create WhatsApp templates.</p>
+      <p class="lead">Enter your access key to view and create WhatsApp templates.</p>
       <div class="field">
-        <label class="label" for="admin-key">Admin key</label>
+        <label class="label" for="admin-key">Access key</label>
         <div class="input-group">
           <input id="admin-key" class="input" type="password" autocomplete="off" spellcheck="false" required="required"/>
-          <button id="toggle-key" type="button" class="btn btn-icon" aria-label="Show admin key" aria-pressed="false" data-icon="eye"></button>
+          <button id="toggle-key" type="button" class="btn btn-icon" aria-label="Show access key" aria-pressed="false" data-icon="eye"></button>
         </div>
       </div>
       <button id="signin-btn" type="submit" class="btn btn-primary">
@@ -667,7 +667,7 @@ dialog::backdrop { background: rgba(8, 12, 14, 0.55); }
       renderSwitcher();
       renderShell();
       if (!state.accounts.length) {
-        toast('No WhatsApp numbers are enabled yet. Ask your Salesforce admin to add one in WA Account.', 'error');
+        toast('No WhatsApp numbers are enabled for this access key. Ask your Salesforce admin to add numbers to your key.', 'error');
       }
     }, function (error) {
       store('clear');
@@ -1523,14 +1523,14 @@ dialog::backdrop { background: rgba(8, 12, 14, 0.55); }
     $('signin-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var key = $('admin-key').value;
-      if (!key) { showSignin('Enter the admin key to continue.'); return; }
+      if (!key) { showSignin('Enter your access key to continue.'); return; }
       signIn(key, $('signin-btn'));
     });
     $('toggle-key').addEventListener('click', function () {
       var input = $('admin-key'), show = input.type === 'password';
       input.type = show ? 'text' : 'password';
       this.setAttribute('aria-pressed', String(show));
-      this.setAttribute('aria-label', show ? 'Hide admin key' : 'Show admin key');
+      this.setAttribute('aria-label', show ? 'Hide access key' : 'Show access key');
       this.innerHTML = icon(show ? 'eyeOff' : 'eye', 18);
       input.focus();
     });

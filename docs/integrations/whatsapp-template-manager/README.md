@@ -17,7 +17,7 @@ Requirements and decisions: [docs/requirements/req_whatsapp-template-manager.md]
 Browser (Site, no login)
   └─ WaTemplateManager.page  ── fetch, same domain, header X-Admin-Key ──►  /services/apexrest/wa-template-api
                                                                                  │  WaTemplateApi (routing, response shape)
-                                                                                 │  WaAuthService (feature flag + admin key)
+                                                                                 │  WaAuthService (feature flag + access key)
                                                                                  │  WaTemplateService (accounts, list, create, upload)
                                                                                  │  WaTemplateValidator (Meta's template rules)
                                                                                  │  WaGraphClient ── callout:Meta_Graph ──► graph.facebook.com/{version}/…
@@ -33,7 +33,7 @@ Browser (Site, no login)
 | External Credential | `Meta_WhatsApp` | Custom protocol, principal `Default`, parameter `token` (entered in Setup only) |
 | Settings | `WA_Setting__mdt.Default` | `App_Id__c`, `Graph_Version__c` (v27.0) |
 | Accounts | `WA_Account__mdt` | One record per WABA: `WABA_Id__c`, `Display_Label__c`, `Active__c`, `Sort_Order__c` |
-| Admin key | `WA_Admin_Key__c` (hierarchy custom setting) | Org default `Key__c` = the plain key you choose |
+| Access keys | `WA_Access_Key__c` (list custom setting, Public: Protected is not allowed in production) | One row per person/team: `Name` (shown in the log), `Key`, `Active`, `All Numbers`, `WABA IDs` (comma-separated). Replaced `WA_Admin_Key__c` on 2026-12-03. |
 | Kill switch | `FeatureFlag.WA_Template_Manager` | Deployed **off**. Off = every API call returns 503. |
 | Audit log | `WA_Template_Log__c` | One row per successful create. `CreatedDate` = timestamp. |
 | Failure log | `API_Log__c` | `Log_Name__c = WaTemplateManager`. Never contains the token or request bodies. |
@@ -72,9 +72,12 @@ Do these in **au-uat** first. Steps marked *(deploy)* are done by the deployment
    - `WABA ID`: the **Messaging account (WABA) ID**, not the phone number ID
    - `Display Label`: `Name (+91 XXXXX XXXXX)`, e.g. `AU Admissions (+91 98765 43210)`. The page splits this into name and number.
    - `Active`: ticked · `Sort Order`: 1, 2, 3…
-8. **Set the admin key.** Setup → Custom Settings → **WA Admin Key** → **Manage** → **New** (at the
-   *Default Organization Level Value*) → `Key` = the key you chose → Save.
-   Use a long random value (16+ characters). Share it only with the people who should use the tool.
+8. **Create access keys.** Setup → Custom Settings → **WA Access Key** → **Manage** → **New**, once per person or team:
+   - `Name`: who the key is for, e.g. `Admissions_Team` (max 38 characters; shown in WA Template Log)
+   - `Key`: a long random value (16+ characters), different on every row. Give it only to the people in this row.
+   - `Active`: ticked
+   - `All Numbers`: tick for a key that sees every active number (including numbers added later), e.g. your own admin key
+   - `WABA IDs`: otherwise, the WABA IDs this key can use, separated by commas (copy them from WA Account)
 9. **Give admins the log.** Assign **WA Template Manager Admin** to anyone who should see `WA Template Log` records.
 10. **Switch on.** Custom Metadata Types → **Feature Flag** → **WA Template Manager** → `IsEnabled` = ticked.
 11. Open the Site URL, sign in with the key, choose a number and run the UI tests in section 5.
@@ -88,7 +91,10 @@ Do these in **au-uat** first. Steps marked *(deploy)* are done by the deployment
 | **Add a number** | New `WA Account` record (step 7). Assign the Meta system user to that Messaging account with Full control first. |
 | **Hide a number** | Untick `Active` on its `WA Account` record. It disappears from the switcher and the API refuses its WABA ID (403). |
 | **Rotate the token** | External Credential **Meta WhatsApp** → principal **Default** → edit parameter `token` → paste the new token. Takes effect on the next call. |
-| **Change the admin key** | Custom Settings → **WA Admin Key** → Manage → Edit the org default → new `Key`. Everyone using the old key is signed out on their next action. |
+| **Give someone access** | Custom Settings → **WA Access Key** → Manage → **New** row (step 8) with their numbers. |
+| **Change what a key sees** | Edit the row's `WABA IDs` or `All Numbers`. Takes effect on their next action (they may need to refresh to update the number list). |
+| **Block a key** | Untick `Active` on its row (or delete the row). The person is signed out on their next action. |
+| **Change a key** | Edit the row's `Key`. Everyone using the old value is signed out on their next action. |
 | **Upgrade the Graph version** | `WA Setting` → Default → `Graph Version` (format `vNN.N`). Check Meta's changelog for breaking changes to `message_templates` first. |
 | **Switch the tool off** | Feature Flag **WA Template Manager** → untick `IsEnabled`. The page then shows "switched off" after sign-in. Or deactivate the Site. |
 | **See what was created** | `WA Template Log` list view **All** (needs the admin permission set), or a report on WA Template Logs. |
@@ -100,7 +106,7 @@ Do these in **au-uat** first. Steps marked *(deploy)* are done by the deployment
 
 Base URL: `https://<site-domain>/watemplates/services/apexrest/wa-template-api`
 
-Every call needs the header `X-Admin-Key: <key>` (any case). Every response is JSON:
+Every call needs the header `X-Admin-Key: <access key>` (any case; the header name is kept from version 1). `wabas` returns only the key's numbers; `list` and `create` on a number outside the key return 403. Every response is JSON:
 `{"ok":true, …}` or `{"ok":false,"error":"<human-readable message>"}`.
 
 | Call | Body | Success response |
@@ -113,13 +119,14 @@ Every call needs the header `X-Admin-Key: <key>` (any case). Every response is J
 | HTTP | Meaning |
 |---|---|
 | 400 | Invalid input (template rules, bad WABA ID format, unknown action), or Meta rejected the request (Meta's `error_user_msg`, fallback `message`) |
-| 401 | Missing or wrong admin key |
+| 401 | Missing, wrong or inactive access key |
+| 403 | Number not allowed for this access key |
 | 403 | WABA ID is not an Active `WA Account` |
 | 405 | Wrong method for the action |
 | 413 / 415 | Upload over 4 MB / unsupported file type |
 | 503 | Meta rate limit or Meta timeout (message says which) |
 | 500 | Meta, token or callout problem (message says which). Apex REST cannot return 429/502/504; Salesforce would replace the body with a bare 500 |
-| 503 | Tool switched off, admin key not set, or settings missing |
+| 503 | Tool switched off, no access keys set up, the same key on two rows, or settings missing |
 
 Listing follows `paging.cursors.after` and builds each next URL through the Named Credential. It never follows
 `paging.next`, which contains the token. It stops at 10 pages of 100 templates (1,000), at half the heap, or when the
@@ -131,14 +138,16 @@ callout time budget (110 s of the 120 s limit) runs low, and then returns `trunc
 
 ### 5.1 Postman: Site REST endpoint (au-uat)
 
-Create a Postman environment with `site` = `https://<sandbox-site-domain>/watemplates`, `key` = the admin key, `waba` = a configured WABA ID.
+Create a Postman environment with `site` = `https://<sandbox-site-domain>/watemplates`, `key` = an access key with All Numbers, `waba` = a configured WABA ID.
 
 | # | Request | Expected |
 |---|---|---|
 | P1 | `GET {{site}}/services/apexrest/wa-template-api?action=wabas` with `X-Admin-Key: {{key}}` | 200, active accounts only, in Sort Order |
 | P2 | Same, header name in lowercase `x-admin-key` | 200 |
-| P3 | Same, no header | 401 "Enter the admin key to continue." |
-| P4 | Same, wrong key | 401 "The admin key is incorrect…" |
+| P3 | Same, no header | 401 "Enter your access key to continue." |
+| P4 | Same, wrong key | 401 "The access key is incorrect or no longer active…" |
+| P4a | `wabas` with a key limited to one number | 200, only that number |
+| P4b | `list` with that limited key and a WABA ID it doesn't have | 403 "This access key cannot use this WhatsApp number…" |
 | P5 | Feature flag off, any call | 503 "…switched off…" |
 | P6 | `GET …?action=list&wabaId={{waba}}` | 200, same templates as Postman call 3 of the Meta collection (all statuses) |
 | P7 | `GET …?action=list&wabaId=123456789` (not configured) | 403 |
@@ -158,7 +167,7 @@ Create a Postman environment with `site` = `https://<sandbox-site-domain>/watemp
 | # | Steps | Expected |
 |---|---|---|
 | U1 | Open the Site URL | Sign-in screen. The key field has a show/hide button. |
-| U2 | Sign in with a wrong key | Red error "The admin key is incorrect…"; field cleared and focused |
+| U2 | Sign in with a wrong key | Error popup "The access key is incorrect or no longer active…"; field cleared and focused |
 | U3 | Sign in with the right key | App opens. **No number selected**; "Choose a WhatsApp number" prompt; tabs disabled |
 | U4 | Open the switcher with the keyboard (Tab, Enter/↓, ↑/↓, Enter, Esc) | Works fully; tick on the active number; title shows name and number |
 | U5 | Choose a number | List loads with a skeleton, then rows; "Updated hh:mm"; counts on the filter chips |
@@ -176,7 +185,8 @@ Create a Postman environment with `site` = `https://<sandbox-site-domain>/watemp
 | U17 | Authentication category | Fixed OTP message, security recommendation and expiry options, Copy code / One-tap (package name + 11-char hash) |
 | U18 | Review and submit a valid template | Summary + preview dialog; Submit shows a spinner; toast with Meta status; list opens filtered to the returned status (Pending normally), name searched |
 | U19 | Submit a duplicate name/language | Dialog shows Meta's message; nothing logged in `WA Template Log` |
-| U20 | Change the admin key in Setup while signed in, then click Refresh | Signed out with "The admin key is incorrect…" |
+| U20 | Untick `Active` on your key row while signed in, then click Refresh | Signed out with "The access key is incorrect or no longer active…" |
+| U20a | Sign in with a key limited to one number | Number picker shows only that number; created template's log row shows the key's Name in `Access Key` |
 | U21 | Log out | Back to sign-in; key removed from sessionStorage; a new tab needs the key again |
 | U22 | Dark mode (OS setting) and the preview's sun/moon toggle | App follows the OS; preview switches WhatsApp light/dark palette |
 | U23 | Phone width (Salesforce mobile browser or devtools 390 px) | Single column, no horizontal scroll |
@@ -209,7 +219,7 @@ Create a Postman environment with `site` = `https://<sandbox-site-domain>/watemp
   (`scontent.whatsapp.net`). These URLs expire after a while; an expired one shows a grey placeholder.
 - **No lockout.** By decision, there is no brute-force throttling. The key is the only protection: keep it long,
   rotate it, and switch the feature flag off when the tool isn't in use.
-- **Admin key visibility.** The key is stored as plain text in a custom setting (by decision). Admins with access to
+- **Access key visibility.** Keys are stored as plain text in a custom setting (by decision). Admins with access to
   Setup → Custom Settings can read it. "Protected" visibility only hides values inside managed packages.
 - **Upload content type.** The page sends files as `application/octet-stream` with the real type in `fileType`,
   because Apex REST only reads raw bodies for content types it supports.
@@ -223,7 +233,7 @@ Create a Postman environment with `site` = `https://<sandbox-site-domain>/watemp
 | **External Credential principal access for the guest user** | Granted through `WA_TEMPLATE_MANAGER_GUEST` (`externalCredentialPrincipalAccesses: Meta_WhatsApp-Default`). Verify with Postman P6 after setup step 3. | Use a **legacy Named Credential** (Authentication protocol *Password*, user = any, password = token, "Allow merge fields in HTTP header" on, header formula `{!$Credential.Password}`). Legacy Named Credentials don't use principal access, so the guest user can call them. They are deprecated but still supported. Only `WaGraphClient` (two header constants and the credential name) would change. The token still lives only in Setup. |
 | **Apex REST on a Site** | Works for guest users with class access (same pattern as the existing MBA Rendezvous and UG PreReg Sites). | — |
 | **Guest-created log records** | `WA_Template_Log__c` records are owned by the Site's default record owner (`salesforce.admin`). Guest has Read/Create only and sees only what it creates in the request. | — |
-| **Custom setting read by guest** | Apex reads `WA_Admin_Key__c.getOrgDefaults()` in system context; guest needs no permission. | — |
+| **Custom setting read by guest** | Apex reads `WA_Access_Key__c.getAll()` in system context; guest needs no permission. | — |
 | **Raw upload body size on Sites** | Expected to work up to the 4 MB cap; confirm with Postman P12 using a ~3.9 MB file. | If the Site rejects large bodies, lower `MAX_UPLOAD_BYTES` in `WaTemplateService` and the matching `LIMITS.upload` in the page. |
 
 ---
@@ -241,7 +251,7 @@ template analytics · resumable uploads above 4 MB (chunked through `file_offset
 | Class | Purpose | Coverage (au-uat validation 2026-11-26) |
 |---|---|---|
 | `WaTemplateApi` | REST routing, response shape, logging | 90.4% |
-| `WaAuthService` | Feature flag, admin key | 100% |
+| `WaAuthService` | Feature flag, access keys and their numbers | 100% |
 | `WaTemplateService` | Accounts, list/paging, create, upload | 100% |
 | `WaTemplateValidator` | Meta template rules | 99.4% |
 | `WaGraphClient` | Callouts, error mapping, time budget | 97.9% |

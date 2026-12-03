@@ -2,13 +2,14 @@
  * @description Business operations of the WhatsApp Template Manager: list accounts, list templates (with
  *              cursor pagination built through the Named Credential, never following paging.next because it
  *              embeds the token), create a template, and upload a header sample with Meta's Resumable Upload.
- *              Only WABA IDs that are present and Active in WA_Account__mdt can be used.
+ *              Only WABA IDs that are Active in WA_Account__mdt AND allowed for the signed-in access key
+ *              (WaAuthService.AccessGrant) can be used; the check runs on every request, server-side.
  *              Limits: list = at most MAX_PAGES callouts; create = 1 callout + 1 DML; upload = 2 callouts and
  *              a file of at most 4 MB (6 MB synchronous heap; the request body is held once in heap).
  * @author AU Development Team
  * @date 2026-11-26
- * @version 1.0
- * @lastModified 2026-11-27
+ * @version 2.0
+ * @lastModified 2026-12-03
  */
 public with sharing class WaTemplateService {
     @TestVisible
@@ -46,13 +47,20 @@ public with sharing class WaTemplateService {
     private static final String LOG_NAME = 'WaTemplateManager';
     private static final String CLASS_NAME = 'WaTemplateService';
 
+    @TestVisible
+    private static final String MSG_NUMBER_NOT_ALLOWED = 'This access key cannot use this WhatsApp number. Choose another number, or ask your Salesforce admin to add it to your access key.';
+
     /**
-     * @description Active accounts for the number switcher.
+     * @description Active accounts the access key may use, for the number switcher.
+     * @param grant the signed-in access key
      * @return accounts response
      */
-    public static WaTemplateModels.AccountsResponse listAccounts() {
+    public static WaTemplateModels.AccountsResponse listAccounts(WaAuthService.AccessGrant grant) {
         WaTemplateModels.AccountsResponse response = new WaTemplateModels.AccountsResponse();
         for (WA_Account__mdt account : WaConfigSelector.getActiveAccounts()) {
+            if (!grant.canUse(account.WABA_Id__c)) {
+                continue;
+            }
             String label = String.isBlank(account.Display_Label__c) ? account.MasterLabel : account.Display_Label__c;
             response.accounts.add(new WaTemplateModels.AccountDto(account.WABA_Id__c.trim(), label));
         }
@@ -60,13 +68,18 @@ public with sharing class WaTemplateService {
     }
 
     /**
-     * @description Throws 400/403 unless the WABA ID is well-formed and Active in WA_Account__mdt.
+     * @description Throws 400/403 unless the WABA ID is well-formed, allowed for the access key and Active
+     *              in WA_Account__mdt. The key check comes first so a key can't probe other numbers.
      * @param wabaId WABA ID from the request
+     * @param grant the signed-in access key
      * @return the account record
      */
-    public static WA_Account__mdt requireActiveAccount(String wabaId) {
+    public static WA_Account__mdt requireActiveAccount(String wabaId, WaAuthService.AccessGrant grant) {
         if (String.isBlank(wabaId) || !WABA_ID_PATTERN.matcher(wabaId).matches()) {
             throw WaException.of(400, 'Choose a WhatsApp number first.');
+        }
+        if (grant == null || !grant.canUse(wabaId)) {
+            throw WaException.of(403, MSG_NUMBER_NOT_ALLOWED);
         }
         WA_Account__mdt account = WaConfigSelector.findActiveAccount(wabaId);
         if (account == null) {
@@ -78,10 +91,11 @@ public with sharing class WaTemplateService {
     /**
      * @description All templates of one WABA, following paging.cursors.after up to MAX_PAGES.
      * @param wabaId active WABA ID
+     * @param grant the signed-in access key
      * @return templates response; truncated = true when more pages existed than could be fetched
      */
-    public static WaTemplateModels.TemplatesResponse listTemplates(String wabaId) {
-        requireActiveAccount(wabaId);
+    public static WaTemplateModels.TemplatesResponse listTemplates(String wabaId, WaAuthService.AccessGrant grant) {
+        requireActiveAccount(wabaId, grant);
         String basePath = WaGraphClient.versionPath() + '/' + wabaId + '/message_templates'
             + '?fields=' + encode(TEMPLATE_FIELDS) + '&limit=' + PAGE_SIZE;
 
@@ -110,10 +124,11 @@ public with sharing class WaTemplateService {
      * @description Validates and submits a new template, then writes a WA_Template_Log__c record.
      * @param wabaId active WABA ID
      * @param requestBody JSON body from the page
+     * @param grant the signed-in access key; its name is written to the log
      * @return create response with Meta's id, status and category
      */
-    public static WaTemplateModels.CreateResponse createTemplate(String wabaId, String requestBody) {
-        requireActiveAccount(wabaId);
+    public static WaTemplateModels.CreateResponse createTemplate(String wabaId, String requestBody, WaAuthService.AccessGrant grant) {
+        requireActiveAccount(wabaId, grant);
         Map<String, Object> input;
         try {
             Object parsed = String.isBlank(requestBody) ? null : JSON.deserializeUntyped(requestBody);
@@ -140,7 +155,7 @@ public with sharing class WaTemplateService {
         if (String.isBlank(response.id)) {
             throw WaException.logged(WaException.HTTP_UPSTREAM_FAILED, 'Meta did not confirm the template. Refresh the list in a minute to check whether it was created.', 'Create returned no id for ' + response.name);
         }
-        writeLog(wabaId, response);
+        writeLog(wabaId, response, grant.keyName);
         return response;
     }
 
@@ -194,7 +209,7 @@ public with sharing class WaTemplateService {
         return new WaTemplateModels.UploadResponse(handle);
     }
 
-    private static void writeLog(String wabaId, WaTemplateModels.CreateResponse created) {
+    private static void writeLog(String wabaId, WaTemplateModels.CreateResponse created, String keyName) {
         WA_Template_Log__c log = new WA_Template_Log__c(
             Template_Name__c = created.name.left(255),
             WABA_Id__c = wabaId,
@@ -202,7 +217,8 @@ public with sharing class WaTemplateService {
             Category__c = created.category == null ? null : created.category.left(30),
             Meta_Template_Id__c = created.id.left(40),
             Status__c = created.status == null ? null : created.status.left(40),
-            Action__c = ACTION_CREATE
+            Action__c = ACTION_CREATE,
+            Access_Key_Name__c = keyName == null ? null : keyName.left(80)
         );
         Database.SaveResult result = Database.insert(new List<WA_Template_Log__c>{ log }, false, AccessLevel.USER_MODE)[0];
         if (!result.isSuccess()) {

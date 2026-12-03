@@ -5,7 +5,7 @@
  * @author AU Development Team
  * @date 2026-11-26
  * @version 1.0
- * @lastModified 2026-11-27
+ * @lastModified 2026-12-03
  */
 @IsTest
 private class WaTemplateServiceTest {
@@ -21,7 +21,7 @@ private class WaTemplateServiceTest {
         Test.setMock(HttpCalloutMock.class, mock);
 
         Test.startTest();
-        WaTemplateModels.TemplatesResponse response = WaTemplateService.listTemplates(WaTestSupport.WABA_ACTIVE);
+        WaTemplateModels.TemplatesResponse response = WaTemplateService.listTemplates(WaTestSupport.WABA_ACTIVE, WaTestSupport.grantAll());
         Test.stopTest();
 
         Assert.areEqual(200, response.count, 'Bulk: both pages of 100 should be combined');
@@ -44,7 +44,7 @@ private class WaTemplateServiceTest {
         Test.setMock(HttpCalloutMock.class, mock);
 
         Test.startTest();
-        WaTemplateModels.TemplatesResponse response = WaTemplateService.listTemplates(WaTestSupport.WABA_ACTIVE);
+        WaTemplateModels.TemplatesResponse response = WaTemplateService.listTemplates(WaTestSupport.WABA_ACTIVE, WaTestSupport.grantAll());
         Test.stopTest();
 
         Assert.areEqual(WaTemplateService.MAX_PAGES, mock.requests.size(), 'Paging must stop at the cap');
@@ -75,7 +75,7 @@ private class WaTemplateServiceTest {
 
         Test.startTest();
         try {
-            WaTemplateService.createTemplate(WaTestSupport.WABA_ACTIVE, WaTestSupport.marketingTemplateJson());
+            WaTemplateService.createTemplate(WaTestSupport.WABA_ACTIVE, WaTestSupport.marketingTemplateJson(), WaTestSupport.grantAll());
         } catch (WaException caught) {
             error = caught;
         }
@@ -93,7 +93,7 @@ private class WaTemplateServiceTest {
         List<String> bodies = new List<String>{ null, '', 'not json', '[1,2]' };
         for (String body : bodies) {
             try {
-                WaTemplateService.createTemplate(WaTestSupport.WABA_ACTIVE, body);
+                WaTemplateService.createTemplate(WaTestSupport.WABA_ACTIVE, body, WaTestSupport.grantAll());
                 Assert.fail('Body should be rejected: ' + body);
             } catch (WaException caught) {
                 Assert.areEqual(400, caught.statusCode, 'Unreadable body should be 400: ' + body);
@@ -187,16 +187,50 @@ private class WaTemplateServiceTest {
             new WA_Account__mdt(WABA_Id__c = ' 444444444 ', MasterLabel = 'Fallback', Active__c = true)
         };
 
-        WaTemplateModels.AccountsResponse response = WaTemplateService.listAccounts();
+        WaTemplateModels.AccountsResponse response = WaTemplateService.listAccounts(WaTestSupport.grantAll());
 
         Assert.areEqual(1, response.accounts.size(), 'One active account');
         Assert.areEqual('444444444', response.accounts[0].wabaId, 'WABA ID should be trimmed');
         Assert.areEqual('Fallback', response.accounts[0].label, 'Blank display label falls back to the record label');
     }
 
+    @IsTest
+    static void limitedKeySeesAndUsesOnlyItsNumbers() {
+        WaTestSupport.configure();
+        WaGraphMock mock = new WaGraphMock();
+        Test.setMock(HttpCalloutMock.class, mock);
+        WaAuthService.AccessGrant limited = new WaAuthService.AccessGrant();
+        limited.keyName = WaTestSupport.KEY_NAME_LIMITED;
+        limited.wabaIds.add(WaTestSupport.WABA_SECOND);
+
+        WaTemplateModels.AccountsResponse accounts = WaTemplateService.listAccounts(limited);
+
+        Assert.areEqual(1, accounts.accounts.size(), 'A limited key sees only its own active numbers');
+        Assert.areEqual(WaTestSupport.WABA_SECOND, accounts.accounts[0].wabaId, 'The allowed number is returned');
+        for (WaAuthService.AccessGrant grant : new List<WaAuthService.AccessGrant>{ limited, null }) {
+            try {
+                WaTemplateService.listTemplates(WaTestSupport.WABA_ACTIVE, grant);
+                Assert.fail('A number outside the key must be refused');
+            } catch (WaException caught) {
+                Assert.areEqual(403, caught.statusCode, 'Number outside the key is 403');
+                Assert.areEqual(WaTemplateService.MSG_NUMBER_NOT_ALLOWED, caught.getMessage(), 'Explains the key cannot use the number');
+            }
+        }
+        Assert.areEqual(0, mock.requests.size(), 'A refused number never reaches Meta');
+    }
+
+    @IsTest
+    static void limitedKeyWithNoNumbersSeesNothing() {
+        WaTestSupport.configure();
+        WaAuthService.AccessGrant empty = new WaAuthService.AccessGrant();
+        empty.keyName = 'Nothing';
+
+        Assert.areEqual(0, WaTemplateService.listAccounts(empty).accounts.size(), 'A key without numbers sees no numbers');
+    }
+
     private static WaException captureList(String wabaId) {
         try {
-            WaTemplateService.listTemplates(wabaId);
+            WaTemplateService.listTemplates(wabaId, WaTestSupport.grantAll());
         } catch (WaException caught) {
             return caught;
         }

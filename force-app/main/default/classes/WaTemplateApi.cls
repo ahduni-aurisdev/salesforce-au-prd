@@ -1,17 +1,18 @@
 /**
  * @description REST API behind the WhatsApp Template Manager page, served on the same public Site
  *              (…/services/apexrest/wa-template-api), so the page needs no CORS.
- *              GET  ?action=wabas                    active accounts from WA_Account__mdt
+ *              GET  ?action=wabas                    active accounts the access key may use
  *              GET  ?action=list&wabaId=             all templates of one WABA
  *              POST ?action=create&wabaId=           create a template (JSON body)
  *              POST ?action=upload&fileName=&fileType=   raw file body -> header_handle
- *              Every call needs the X-Admin-Key header and the feature flag WA_Template_Manager on.
+ *              Every call needs an active WA Access Key in the X-Admin-Key header and the feature flag
+ *              WA_Template_Manager on; list and create are limited to the key's WhatsApp numbers.
  *              Response: {"ok":true,...} or {"ok":false,"error":"..."} with a matching HTTP status.
  *              Delete is out of scope by user decision (2026-11-26).
  * @author AU Development Team
  * @date 2026-11-26
- * @version 1.0
- * @lastModified 2026-11-26
+ * @version 2.0
+ * @lastModified 2026-12-03
  */
 @RestResource(urlMapping='/wa-template-api')
 global with sharing class WaTemplateApi {
@@ -52,8 +53,8 @@ global with sharing class WaTemplateApi {
         Integer status = 200;
         Object payload;
         try {
-            WaAuthService.authorize(request);
-            payload = route(method, action, request);
+            WaAuthService.AccessGrant grant = WaAuthService.authorize(request);
+            payload = route(method, action, request, grant);
         } catch (WaException apiError) {
             status = apiError.statusCode;
             payload = new WaTemplateModels.ErrorResponse(apiError.getMessage());
@@ -69,7 +70,7 @@ global with sharing class WaTemplateApi {
         writeResponse(status, payload);
     }
 
-    private static Object route(String method, String action, RestRequest request) {
+    private static Object route(String method, String action, RestRequest request, WaAuthService.AccessGrant grant) {
         String normalized = action == null ? '' : action.trim().toLowerCase();
         Boolean known = GET_ACTIONS.contains(normalized) || POST_ACTIONS.contains(normalized);
         if (!known) {
@@ -81,14 +82,14 @@ global with sharing class WaTemplateApi {
         }
         String wabaId = trimmed(request.params.get(PARAM_WABA_ID));
         if (normalized == ACTION_WABAS) {
-            return WaTemplateService.listAccounts();
+            return WaTemplateService.listAccounts(grant);
         }
         if (normalized == ACTION_LIST) {
-            return WaTemplateService.listTemplates(wabaId);
+            return WaTemplateService.listTemplates(wabaId, grant);
         }
         if (normalized == ACTION_CREATE) {
             String body = request.requestBody == null ? null : request.requestBody.toString();
-            return WaTemplateService.createTemplate(wabaId, body);
+            return WaTemplateService.createTemplate(wabaId, body, grant);
         }
         return WaTemplateService.uploadSample(request.requestBody, request.params.get(PARAM_FILE_NAME), request.params.get(PARAM_FILE_TYPE));
     }

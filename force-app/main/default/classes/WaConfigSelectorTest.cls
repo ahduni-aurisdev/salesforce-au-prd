@@ -1,10 +1,10 @@
 /**
  * @description Tests WaConfigSelector: active-account filtering and sorting, lookup by WABA ID, and reading
- *              the real (empty in tests) custom metadata and custom setting when no override is set.
+ *              the real (empty in tests) custom metadata and the WA_Access_Key__c custom setting when no override is set.
  * @author AU Development Team
  * @date 2026-11-26
- * @version 1.0
- * @lastModified 2026-11-26
+ * @version 1.1
+ * @lastModified 2026-12-03
  */
 @IsTest
 private class WaConfigSelectorTest {
@@ -31,9 +31,15 @@ private class WaConfigSelectorTest {
 
     @IsTest
     static void readsOrgConfigurationWithoutOverrides() {
-        insert new WA_Admin_Key__c(SetupOwnerId = UserInfo.getOrganizationId(), Key__c = 'org-default-key');
+        insert new List<WA_Access_Key__c>{
+            new WA_Access_Key__c(Name = 'Admissions', Key__c = 'org-key-1', Active__c = true, WABA_Ids__c = '10000'),
+            new WA_Access_Key__c(Name = 'Switched_Off', Key__c = 'org-key-2', Active__c = false),
+            new WA_Access_Key__c(Name = 'No_Key', Active__c = true, All_Numbers__c = true)
+        };
 
-        Assert.areEqual('org-default-key', WaConfigSelector.getAdminKey(), 'Org default key is read from the custom setting');
+        List<WA_Access_Key__c> keys = WaConfigSelector.getActiveAccessKeys();
+        Assert.areEqual(1, keys.size(), 'Only active rows with a key are returned');
+        Assert.areEqual('Admissions', keys[0].Name, 'The active row is read from the custom setting');
         WaConfigSelector.getSetting();
         Assert.isNotNull(WaConfigSelector.getActiveAccounts(), 'Reading real custom metadata never returns null');
     }

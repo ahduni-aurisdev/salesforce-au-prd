@@ -2,7 +2,7 @@
 
 - **Source:** written spec pasted in chat by Jitendra Varma (Salesforce developer, AU)
 - **Captured:** 2026-11-26
-- **Status:** built 2026-11-26; check-only validation in `au-uat` passed (`0Afft000000SXnTCAW`, 43/43 components, 46/46 tests, 98.8% coverage); awaiting deploy approval. Target `au-uat` only (never au-prod for this feature). Setup guide: `docs/integrations/whatsapp-template-manager/README.md`
+- **Status:** live in `au-uat` since 2026-11-26 and validated by the user on 2026-11-27 (templates load with the token in place). 2026-12-03: multiple access keys built; dry run `0Afft000000TcRhCAK` passed (23/23 components, 52/52 tests), awaiting deploy approval. Target `au-uat` only (never au-prod for this feature). Setup guide: `docs/integrations/whatsapp-template-manager/README.md`
 
 ## Goal
 
@@ -27,7 +27,7 @@ sent later from SFMC (sending is out of scope). Everything lives in Salesforce: 
 | Callouts | Named Credential `Meta_Graph` -> External Credential `Meta_WhatsApp` (Custom, principal `Default`, parameter `token`, entered in Setup only) |
 | Settings | `WA_Setting__mdt.Default`: `App_Id__c`, `Graph_Version__c` |
 | Accounts | `WA_Account__mdt`, one per WABA: `WABA_Id__c`, `Display_Label__c`, `Active__c`, `Sort_Order__c` |
-| Admin key | Protected hierarchy custom setting `WA_Admin_Key__c.Key__c` (org default) |
+| Access keys | **Public** list custom setting `WA_Access_Key__c` (Protected is not allowed in production): one row per key (Name, Key, Active, All Numbers, WABA IDs). Replaced the single `WA_Admin_Key__c` on 2026-12-03. |
 | Audit log | `WA_Template_Log__c` (successful creates) |
 | Failure log | `API_Log__c` via existing `ZoomLogger.logFailure` |
 | Kill switch | `FeatureFlag.WA_Template_Manager` (deployed **off**) |
@@ -44,9 +44,27 @@ sent later from SFMC (sending is out of scope). Everything lives in Salesforce: 
 | 5 | Feature flag + logging | Yes: `FeatureFlag.WA_Template_Manager` deployed false; failures to `API_Log__c` via `ZoomLogger`. |
 | 6 | Delete | **Removed from scope.** No `action=delete` endpoint, no Delete button. Templates are deleted in WhatsApp Manager if ever needed. |
 
+## Change request 2026-12-03: multiple access keys, each limited to chosen numbers
+
+Requested by Jitendra Varma: "login key will be based on access key, can have multiple access, based on that they can see whatsapp number".
+
+| # | Question | Decision |
+|---|---|---|
+| 7 | Where keys are managed | **Protected list custom setting** `WA_Access_Key__c` (Setup only), one row per key. |
+| 8 | Key-to-number link | **Pick numbers per key** (`WABA_Ids__c`, comma-separated) plus an **All Numbers** checkbox that includes numbers added later. |
+| 9 | Old single admin key | **Replaced.** Code no longer reads `WA_Admin_Key__c`. Deleting the setting is a separate destructive step (needs YES-DELETE). |
+| 10 | Audit | **Yes**: `WA_Template_Log__c.Access_Key_Name__c` stores the key row's Name (never the key). |
+| 11 | Production (2026-12-03) | User asked to deploy the **WhatsApp tool only** to `au-prod` (reverses decision 1), with a new prod Site `watemplates`, WA Account records + WA Setting copied from au-uat, then git commit to main. Salesforce refuses **Protected** custom settings outside sandbox/developer orgs, so `WA_Access_Key__c` is now **Public** (user decision); in this unmanaged org that changes nothing in practice: keys stay readable only to admins with View All Custom Settings / Customize Application, and Apex reads them in system context. |
+
+Behaviour (approved with the plan): only `Active` rows with a key can sign in; the number list and every list/create
+request are limited to the key's numbers server-side (403 otherwise, checked before the WA Account check);
+upload needs any valid key; no active keys = 503; the same key on two active rows = refused (503) and logged;
+a key with no numbers signs in but sees no numbers; WABA IDs that are not active WA Accounts are ignored.
+Header name `X-Admin-Key` kept so the Postman collection keeps working.
+
 ### Consequences recorded
 
-- Anyone with access to Setup > Custom Settings (admins / "View All Custom Settings") can read the key.
+- Anyone with access to Setup > Custom Settings (admins / "View All Custom Settings") can read the keys.
   "Protected" visibility only hides values in managed packages; in this unmanaged org it does not.
 - With no throttling, the key is the only protection on a public endpoint that can create
   Meta templates. Use a long random key, rotate it when people leave, and switch the feature flag off

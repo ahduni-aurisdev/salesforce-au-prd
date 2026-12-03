@@ -4,11 +4,16 @@
         <apexClass>WaTemplateApi</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <description>WA Template Manager Site guest user only: call WaTemplateApi, use External Credential principal Meta_WhatsApp-Default, create WA Template Log. Every call is checked against the admin key.</description>
+    <description>WA Template Manager Site guest user only: call WaTemplateApi, use External Credential principal Meta_WhatsApp-Default, create WA Template Log. Every call is checked against an active WA Access Key.</description>
     <externalCredentialPrincipalAccesses>
         <enabled>true</enabled>
         <externalCredentialPrincipal>Meta_WhatsApp-Default</externalCredentialPrincipal>
     </externalCredentialPrincipalAccesses>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>WA_Template_Log__c.Access_Key_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>WA_Template_Log__c.Action__c</field>

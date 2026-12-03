@@ -3,6 +3,11 @@
     <description>Internal users who review the WhatsApp Template Manager audit log (WA Template Log). Read only.</description>
     <fieldPermissions>
         <editable>false</editable>
+        <field>WA_Template_Log__c.Access_Key_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>WA_Template_Log__c.Action__c</field>
         <readable>true</readable>
     </fieldPermissions>
