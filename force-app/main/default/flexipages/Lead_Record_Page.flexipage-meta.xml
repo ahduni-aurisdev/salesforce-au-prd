@@ -1235,8 +1235,38 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Class__c</fieldItem>
-                <identifier>RecordClass_cField</identifier>
+                <fieldItem>Record.Class_Pursuing__c</fieldItem>
+                <identifier>RecordClass_Pursuing_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.School__c</fieldItem>
+                <identifier>RecordSchool_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.School_City__c</fieldItem>
+                <identifier>RecordSchool_City_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.School_State2__c</fieldItem>
+                <identifier>RecordSchool_State2_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1449,6 +1479,23 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Class__c</fieldItem>
                 <identifier>RecordClass_cField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Track_Preferences__c</fieldItem>
+                <identifier>RecordTrack_Preferences_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>CLeF</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-vx32o7hk08</name>
@@ -2040,8 +2087,38 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Class__c</fieldItem>
-                <identifier>RecordClass_cField2</identifier>
+                <fieldItem>Record.Class_Pursuing__c</fieldItem>
+                <identifier>RecordClass_Pursuing_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.School__c</fieldItem>
+                <identifier>RecordSchool_cField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.School_City__c</fieldItem>
+                <identifier>RecordSchool_City_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.School_State2__c</fieldItem>
+                <identifier>RecordSchool_State2_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

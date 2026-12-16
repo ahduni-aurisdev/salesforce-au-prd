@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CLeF_Lost_Reason_Required</fullName>
+    <active>true</active>
+    <description>CLeF Opportunities only: Lost Reason is required when the stage is Closed Lost. Other record types are not affected. Added 15-Dec-2026.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = &quot;CLeF&quot;,
+    ISPICKVAL(StageName, &quot;Closed Lost&quot;),
+    ISBLANK(TEXT(Lost_Reason__c))
+)</errorConditionFormula>
+    <errorDisplayField>Lost_Reason__c</errorDisplayField>
+    <errorMessage>Lost Reason is required when the stage is Closed Lost. Select a Lost Reason and save again.</errorMessage>
+</ValidationRule>

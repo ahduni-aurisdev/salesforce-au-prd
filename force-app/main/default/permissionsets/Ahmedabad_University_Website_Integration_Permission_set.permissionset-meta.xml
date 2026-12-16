@@ -1864,6 +1864,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Lead.Track_Preferences__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Lead.TypeOfForm__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2270,6 +2275,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.Total_Work_Experience_Year_s__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.Track_Preferences__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

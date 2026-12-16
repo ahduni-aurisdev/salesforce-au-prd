@@ -1,4 +1,4 @@
- /**
+/**
  * @description
 * Create By        : Preksha Chauhan
 * Company          : GetonCRM Solutions
@@ -18,6 +18,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Author              Date            Description
 // ─────────────────────────────────────────────────────────────────────────────
+// Jitendra Varma      15-Dec-2026     CLeF department only: registrationNumber is
+//                                     optional, and handleDuplicateLeadClef matches
+//                                     on Department + Admission Year + programme
+//                                     (programmeInterestedIn) + Email, plus Phone
+//                                     only when it is sent. Other departments are
+//                                     unchanged.
 // Jitendra Varma      27-Nov-2026     UG Admission Form: an existing group slot takes
 //                                     the applicationNumber Auris sends when it differs
 //                                     (it was only written when the slot was blank).
@@ -212,7 +218,9 @@ global class saveWebTo_YourProfileData {
         String registrationNumber = (String) payloadMap.get('registrationNumber');
     
         // Validate required fields
-        if (String.isBlank(registrationNumber)) {
+        // Modified By : Jitendra Varma | 15-Dec-2026
+        // A CLeF registration may come without registrationNumber (Auris sends it on conversion).
+        if (String.isBlank(registrationNumber) && !isClefDepartment(department)) {
             throw new CustomException('Missing required field: registrationNumber');
         }
         
@@ -375,7 +383,6 @@ global class saveWebTo_YourProfileData {
                             normalisedProgrammes.add(updatedProg);
                         }
 
-                       
                         String appNumber;
                         if (groupMap.containsKey('applicationNumber') && groupMap.get('applicationNumber') != null
                                 && String.isNotBlank((String) groupMap.get('applicationNumber'))) {
@@ -498,7 +505,11 @@ global class saveWebTo_YourProfileData {
         // NON-UNDERGRADUATION DEPARTMENTS (Masters, Executive Education, etc.)
         // =====================================================================
         } else {
-            existingLead = handleDuplicateLeadMasters(payloadMap, department, typeOfForm);
+            // Modified By : Jitendra Varma | 15-Dec-2026
+            // CLeF has its own duplicate rule (phone optional); all other departments unchanged.
+            existingLead = isClefDepartment(department)
+                ? handleDuplicateLeadClef(payloadMap, department)
+                : handleDuplicateLeadMasters(payloadMap, department, typeOfForm);
 
             newLead = (existingLead != null) ? existingLead : new Lead(RecordTypeId = recordTypeId);
         }
@@ -912,7 +923,70 @@ global class saveWebTo_YourProfileData {
         }
         return newLead;
     }
-    
+
+    /**
+    * @description Finds the existing CLeF Lead for an Auris registration payload.
+    *              Match: Department + Admission Year + programme (programmeInterestedIn) + Email,
+    *              plus Phone (last 10 digits) only when the payload has a phone. The oldest match
+    *              is returned. A payload without email never matches, so a new Lead is created.
+    *              Added By : Jitendra Varma | 15-Dec-2026
+    * @param payloadMap Auris payload
+    * @param department Payload department (CLeF)
+    * @return Matching Lead, or null when there is none
+    */
+    @TestVisible
+    private static Lead handleDuplicateLeadClef(Map<String, Object> payloadMap, String department) {
+        String matchingEmail = (String) payloadMap.get(CLEF_EMAIL_KEY);
+        if (String.isBlank(matchingEmail)) {
+            return null;
+        }
+        String matchingProgramme = (String) payloadMap.get(CLEF_PROGRAMME_KEY);
+        String matchingAdmissionYear = resolveIncomingAdmissionYear(payloadMap);
+        String matchingPhone = buildPhoneMatchPattern((String) payloadMap.get(CLEF_PHONE_KEY));
+
+        // One query per call, no loop. The phone filter is used only when a phone is sent.
+        // Same access as handleDuplicateLeadMasters (system context), so the integration user
+        // sees every CLeF Lead and a hidden match cannot create a duplicate Lead.
+        List<Lead> matchingLeads;
+        if (matchingPhone == null) {
+            matchingLeads = [
+                SELECT Id, Phone, Registration_Number__c, Email, Multi_Select_Lead_Source__c,
+                       Preferred_Programme__c, RecordTypeId, LastName, FirstName, LeadSource,
+                       Most_Recent_Lead_Source__c, Status
+                FROM Lead
+                WHERE Department__c = :department
+                AND Admission_Year__c = :matchingAdmissionYear
+                AND Preferred_Programme__c = :matchingProgramme
+                AND Email = :matchingEmail
+                ORDER BY CreatedDate ASC
+                LIMIT 1
+            ];
+        } else {
+            matchingLeads = [
+                SELECT Id, Phone, Registration_Number__c, Email, Multi_Select_Lead_Source__c,
+                       Preferred_Programme__c, RecordTypeId, LastName, FirstName, LeadSource,
+                       Most_Recent_Lead_Source__c, Status
+                FROM Lead
+                WHERE Department__c = :department
+                AND Admission_Year__c = :matchingAdmissionYear
+                AND Preferred_Programme__c = :matchingProgramme
+                AND Email = :matchingEmail
+                AND Phone LIKE :matchingPhone
+                ORDER BY CreatedDate ASC
+                LIMIT 1
+            ];
+        }
+        return matchingLeads.isEmpty() ? null : matchingLeads[0];
+    }
+
+    /**
+    * @description True for the CLeF department (case-insensitive).
+    *              Added By : Jitendra Varma | 15-Dec-2026
+    */
+    private static Boolean isClefDepartment(String department) {
+        return CLEF_DEPARTMENT.equalsIgnoreCase(department);
+    }
+
 
     /** 
     * @description - Checking duplicate lead based on combination of Email+ Phone and if the matching
@@ -1076,6 +1150,11 @@ global class saveWebTo_YourProfileData {
     // Length of API_Log__c.Request__c - the logged payload is cut to fit.
     @TestVisible
     private static final Integer API_LOG_REQUEST_MAX_LENGTH = 131072;
+    // CLeF department and the payload keys its duplicate check reads (15-Dec-2026).
+    private static final String CLEF_DEPARTMENT = 'CLeF';
+    private static final String CLEF_EMAIL_KEY = 'email';
+    private static final String CLEF_PHONE_KEY = 'phone';
+    private static final String CLEF_PROGRAMME_KEY = 'programmeInterestedIn';
 
     /**
      * @description Resolve both supported UG names to the department used by form metadata.

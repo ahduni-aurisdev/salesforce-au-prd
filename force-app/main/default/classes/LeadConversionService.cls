@@ -17,6 +17,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Author            Date            Description
 // ─────────────────────────────────────────────────────────────────────────────
+// Jitendra Varma    15-Dec-2026     CLeF Leads only (Masters conversion path): new
+//                                  Opportunities start at "Application Received" and
+//                                  get Track_Preferences__c from the payload key
+//                                  'trackPreferences' (comma separated). On the first
+//                                  conversion the payload registrationNumber, phone
+//                                  and trackPreferences are also saved on the Lead.
+//                                  Other record types are unchanged.
 // Jitendra Varma    30-Nov-2026     UG conversion copies the Lead's Class Pursuing,
 //                                  School (name), School City, School State and address (City /
 //                                  State / Country) to each new Opportunity, and
@@ -68,6 +75,21 @@ global with sharing class LeadConversionService {
     private static final Integer RETURNING_STUDENT_PHONE_DIGITS = 10;
     // Max converted Leads read for one Account when picking the Lead a payload belongs to.
     private static final Integer CONVERTED_LEADS_PER_ACCOUNT_LIMIT = 20;
+    // CLeF conversion (15-Dec-2026): record type, first Opportunity stage and payload keys.
+    @TestVisible
+    private static final String CLEF_RECORD_TYPE = 'CLeF';
+    @TestVisible
+    private static final String CLEF_OPPORTUNITY_STAGE = 'Application Received';
+    private static final String CLEF_TRACK_PREFERENCES_KEY = 'trackPreferences';
+    private static final String CLEF_REGISTRATION_NUMBER_KEY = 'registrationNumber';
+    private static final String CLEF_PHONE_KEY = 'phone';
+    private static final String CLEF_TRACK_SEPARATOR = ',';
+    private static final String MULTI_SELECT_SEPARATOR = ';';
+    private static final String INTERNATIONAL_PHONE_PREFIX = '+';
+    // Opportunity.Name field length.
+    private static final Integer OPP_NAME_MAX_LENGTH = 120;
+    // Separator between the student's full name and the programme in Opportunity.Name.
+    private static final String OPP_NAME_SEPARATOR = ' - ';
 
     /**
     * @description
@@ -1784,7 +1806,10 @@ global with sharing class LeadConversionService {
             Map<Id, String> opportunityIdsWithProgram = new Map<Id, String>();
             List<Opportunity> opportunitiesToInsert = new List<Opportunity>();
             Set<Id> opportunityIds = new Set<Id>();
-            
+            // Only the opportunities named in this API payload (new inserts + re-sent application
+            // numbers) get field mapping; other existing opportunities on the Account are left untouched.
+            Set<Id> payloadOpportunityIds = new Set<Id>();
+
             // Get existing opportunities for this account
             if (freshLead.ConvertedAccountId != null) {
                 List<Opportunity> existingOpps = [
@@ -1890,7 +1915,8 @@ global with sharing class LeadConversionService {
                         ];
                         if (!duplicateOpps.isEmpty()) {
                             duplicateFound = true;
-                            System.debug('Skipping duplicate opportunity for Application#: ' + applicationNumber + 
+                            payloadOpportunityIds.add(duplicateOpps[0].Id);
+                            System.debug('Skipping duplicate opportunity for Application#: ' + applicationNumber +
                                        ' | Existing Opportunity ID: ' + duplicateOpps[0].Id);
                         }
                     }
@@ -1924,6 +1950,8 @@ global with sharing class LeadConversionService {
                     opp.CloseDate = Date.today().addMonths(2);
                     opp.Email__c = freshLead.Email;
                     opp.Phone__c = freshLead.Phone;
+                    // CLeF only (15-Dec-2026): first stage + track preferences
+                    applyClefOpportunityValues(recordTypeDevName, opp, payloadMap);
                     opp.AccountId = freshLead.ConvertedAccountId;
                     opp.ContactId = freshLead.ConvertedContactId;
                     opp.OwnerId = freshLead.OwnerId;
@@ -2000,6 +2028,7 @@ global with sharing class LeadConversionService {
                     insert opportunitiesToInsert;
                     for (Opportunity opp : opportunitiesToInsert) {
                         opportunityIds.add(opp.Id);
+                        payloadOpportunityIds.add(opp.Id);
                         Opportunity insertedOpp = [SELECT Id, Preferred_Programme__c, RecordType.Name FROM Opportunity WHERE Id = :opp.Id];
                         opportunityIdsWithProgram.put(opp.Id, insertedOpp.Preferred_Programme__c + ' (' + insertedOpp.RecordType.Name + ')');
                     }
@@ -2007,11 +2036,11 @@ global with sharing class LeadConversionService {
                 }
             }
             
-            // Map fields to all opportunities
-            if (!opportunityIds.isEmpty()) {
-                mapFieldsToOpportunityAndAccountMasters(freshLead, null, responseMap, opportunityIds);
+            // Map fields only to the opportunities in this payload
+            if (!payloadOpportunityIds.isEmpty()) {
+                mapFieldsToOpportunityAndAccountMasters(freshLead, null, responseMap, payloadOpportunityIds);
             }
-            
+
             responseMap.put('statusCode', 208);
             responseMap.put('leadId', freshLead.Id);
             responseMap.put('personAccountId', freshLead.ConvertedAccountId);
@@ -2068,7 +2097,14 @@ global with sharing class LeadConversionService {
             freshLead.Is_convert__c = true;
             leadNeedsUpdate = true;
             System.debug('Preparing to set Is_convert__c flag to true for Lead: ' + lead.Id);
-        }  
+        }
+
+        // CLeF only (15-Dec-2026): save payload registrationNumber / phone / trackPreferences
+        // on the Lead in the same update, so the conversion carries them to the Account and
+        // Opportunity (mapFieldsToOpportunityAndAccountMasters reads them from the Lead).
+        if (applyClefLeadValues(freshLead, payloadMap)) {
+            leadNeedsUpdate = true;
+        }
         
         // Single DML update
         if (leadNeedsUpdate) {
@@ -2179,6 +2215,8 @@ global with sharing class LeadConversionService {
                 opp.CloseDate = Date.today().addMonths(2);
                 opp.Email__c = freshLead.Email;
                 opp.Phone__c = freshLead.Phone;
+                // CLeF only (15-Dec-2026): first stage + track preferences
+                applyClefOpportunityValues(recordTypeDevName, opp, payloadMap);
 
                 // Added By Mihir Ramoliya
                 // Added on 31/03/2026
@@ -3404,6 +3442,108 @@ global with sharing class LeadConversionService {
     *               and Application Details for the Account and Opportunity based on the Lead's data.
     ****************************************************************************************
     ***/ 
+    /**
+    * @description CLeF only: copies the conversion payload's registrationNumber, phone and
+    *              trackPreferences onto the (not yet converted) Lead. Blank payload values are
+    *              ignored, so nothing on the Lead is cleared. Any other record type: no change.
+    *              Added By : Jitendra Varma | 15-Dec-2026
+    * @param lead Lead queried with RecordType.DeveloperName
+    * @param payloadMap Conversion payload
+    * @return True when a Lead field was set (the caller saves the Lead)
+    */
+    @TestVisible
+    private static Boolean applyClefLeadValues(Lead lead, Map<String, Object> payloadMap) {
+        if (lead == null || payloadMap == null || lead.RecordType == null
+                || lead.RecordType.DeveloperName != CLEF_RECORD_TYPE) {
+            return false;
+        }
+        Boolean changed = false;
+        String registrationNumber = payloadString(payloadMap, CLEF_REGISTRATION_NUMBER_KEY);
+        if (String.isNotBlank(registrationNumber)) {
+            lead.Registration_Number__c = registrationNumber.trim();
+            changed = true;
+        }
+        String phone = normalizeClefPhone(payloadString(payloadMap, CLEF_PHONE_KEY));
+        if (String.isNotBlank(phone)) {
+            lead.Phone = phone;
+            changed = true;
+        }
+        String tracks = toMultiSelectValue(payloadString(payloadMap, CLEF_TRACK_PREFERENCES_KEY));
+        if (String.isNotBlank(tracks)) {
+            lead.Track_Preferences__c = tracks;
+            changed = true;
+        }
+        return changed;
+    }
+
+    /**
+    * @description CLeF only: sets a new Opportunity's stage to "Application Received" and its
+    *              Track_Preferences__c from the payload. Any other record type: no change.
+    *              Added By : Jitendra Varma | 15-Dec-2026
+    * @param recordTypeDevName Developer name of the converted Lead's record type
+    * @param opp New Opportunity (not yet inserted)
+    * @param payloadMap Conversion payload
+    */
+    @TestVisible
+    private static void applyClefOpportunityValues(String recordTypeDevName, Opportunity opp, Map<String, Object> payloadMap) {
+        if (recordTypeDevName != CLEF_RECORD_TYPE || opp == null) {
+            return;
+        }
+        opp.StageName = CLEF_OPPORTUNITY_STAGE;
+        String tracks = toMultiSelectValue(payloadString(payloadMap, CLEF_TRACK_PREFERENCES_KEY));
+        if (String.isNotBlank(tracks)) {
+            opp.Track_Preferences__c = tracks;
+        }
+    }
+
+    /**
+    * @description Turns "Track A, Track B" into the multi-select value "Track A;Track B":
+    *              trims each value, drops blanks and repeats, keeps the order sent.
+    *              Added By : Jitendra Varma | 15-Dec-2026
+    * @param csv Comma-separated values
+    * @return Multi-select value, or null when there is no value
+    */
+    @TestVisible
+    private static String toMultiSelectValue(String csv) {
+        if (String.isBlank(csv)) {
+            return null;
+        }
+        List<String> values = new List<String>();
+        Set<String> seen = new Set<String>();
+        for (String part : csv.split(CLEF_TRACK_SEPARATOR)) {
+            String value = part.trim();
+            if (String.isNotBlank(value) && seen.add(value.toLowerCase())) {
+                values.add(value);
+            }
+        }
+        return values.isEmpty() ? null : String.join(values, MULTI_SELECT_SEPARATOR);
+    }
+
+    /**
+    * @description A phone starting with '+' is saved as '+' and its digits (spaces and dashes
+    *              removed); any other phone is saved trimmed, as sent.
+    *              Added By : Jitendra Varma | 15-Dec-2026
+    */
+    private static String normalizeClefPhone(String phone) {
+        if (String.isBlank(phone)) {
+            return null;
+        }
+        String trimmed = phone.trim();
+        if (trimmed.startsWith(INTERNATIONAL_PHONE_PREFIX)) {
+            String digits = trimmed.replaceAll('\\D', '');
+            return String.isBlank(digits) ? null : INTERNATIONAL_PHONE_PREFIX + digits;
+        }
+        return trimmed;
+    }
+
+    /** @description Payload value as text, or null when the key is missing or null. */
+    private static String payloadString(Map<String, Object> payloadMap, String key) {
+        if (payloadMap == null || !payloadMap.containsKey(key) || payloadMap.get(key) == null) {
+            return null;
+        }
+        return String.valueOf(payloadMap.get(key));
+    }
+
     public static void mapFieldsToOpportunityAndAccountMasters(Lead lead, Database.LeadConvertResult result, Map<String, Object> responseMap, Set<Id> opportunityIds) {
             
         //modified by rishav
@@ -3548,9 +3688,15 @@ global with sharing class LeadConversionService {
             for(Opportunity opportunity : opportunityList){
                 opportunity.AccountId = accountId;
                 //opportunity.Name = lead.Company != null ? lead.Company : lead.Name;
+                // Strip prefixes added by earlier runs so a re-sent payload rebuilds the same name
+                String namePrefix = fullName + OPP_NAME_SEPARATOR;
                 String programName = opportunity.Name;
-                opportunity.Name = fullName +' '+'-'+' '+ programName;
-                opportunity.Full_Name__c = fullName+' '+'-'+' '+ programName;
+                while (programName != null && programName.startsWith(namePrefix)) {
+                    programName = programName.removeStart(namePrefix);
+                }
+                String oppName = (namePrefix + programName).left(OPP_NAME_MAX_LENGTH);
+                opportunity.Name = oppName;
+                opportunity.Full_Name__c = oppName;
 
                 opportunity.Registration_Date__c = lead.Registration_Date__c;
                 opportunity.Registration_Number__c = lead.Registration_Number__c;

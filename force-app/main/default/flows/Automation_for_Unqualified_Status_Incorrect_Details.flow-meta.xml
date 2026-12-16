@@ -31,7 +31,7 @@
             <label>Invalid Lead</label>
         </rules>
     </decisions>
-    <description>For leads with invalid email/ Phone, the status will be updated to&quot;Unqualified&quot;, and Lead Fitment Score will be &quot;-999&quot;</description>
+    <description>For leads with invalid email/ Phone, the status will be updated to&quot;Unqualified&quot;, and Lead Fitment Score will be &quot;-999&quot;. v4 (15-Dec-2026): a CLeF Lead with a blank phone is not marked Unqualified (Auris CLeF registration sends no phone); all other cases unchanged.</description>
     <environments>Default</environments>
     <formulas>
         <description>Is_Invalid_Email</description>
@@ -44,9 +44,10 @@ NOT(CONTAINS({!$Record.Email},&quot;@&quot;))</expression>
         <description>Is_Invalid_Phone</description>
         <name>Is_Invalid_Phone</name>
         <dataType>Boolean</dataType>
-        <expression>OR(
+        <expression>IF(
     ISBLANK($Record.Phone),
-
+    $Record.RecordType.DeveloperName &lt;&gt; &quot;CLeF&quot;,
+    OR(
     LEN($Record.Phone) &lt; 10,
     LEN($Record.Phone) &gt; 15,
 
@@ -60,6 +61,7 @@ NOT(CONTAINS({!$Record.Email},&quot;@&quot;))</expression>
     $Record.Phone = &quot;7777777777&quot;,
     $Record.Phone = &quot;8888888888&quot;,
     $Record.Phone = &quot;9999999999&quot;
+    )
 )</expression>
     </formulas>
     <formulas>
