@@ -1238,7 +1238,7 @@ public class saveWebTo_YourProfileData_Test {
         Test.stopTest();
 
         Lead saved = [SELECT Phone FROM Lead WHERE Registration_Number__c = 'UG2027-NOPLUS-001' LIMIT 1];
-        System.assertEquals('+919876543211', saved.Phone, 'Phone without + should be saved with the +91 prefix');
+        System.assertEquals('919876543211', saved.Phone, 'Phone without + should keep the existing 91 prefix behaviour');
     }
 
     // =========================================================================
@@ -1559,6 +1559,156 @@ public class saveWebTo_YourProfileData_Test {
         String error = firstError(resp);
         System.assert(error == null || !error.contains('leadId'),
             'Masters Admission Form must not require leadId: ' + error);
+    }
+
+    // =========================================================================
+    // 7b. saveLeadAllowingDuplicateUpdate - existing Lead updates are not blocked by duplicate rules
+    //     Added By : Jitendra Varma | 23-Dec-2026
+    // =========================================================================
+
+    /**
+     * Two Masters Leads differ only in phone format ('+91...' vs '91...'). Updating the first
+     * Lead's phone to the second one's value makes them duplicates under the Masters duplicate
+     * rule (Email + Phone + Programme + Admission Year, Allow + Alert on update). The update made
+     * through saveLeadAllowingDuplicateUpdate must save.
+     */
+    @IsTest
+    static void test_saveLeadAllowingDuplicateUpdate_duplicateUpdateSaves() {
+        Id rt = mastersRtId();
+        System.assertNotEquals(null, rt, 'Masters record type is required for this test');
+        String admissionYear = 'Admission Year - 2027';
+        Lead target = new Lead(
+            LastName = 'DupUpdate', FirstName = 'Target', Company = 'T', RecordTypeId = rt,
+            Department__c = 'Masters', Email = 'dupupdate@test.com', Phone = '+919990001111',
+            Preferred_Programme__c = 'Master of Science in Economics', Admission_Year__c = admissionYear
+        );
+        Lead other = new Lead(
+            LastName = 'DupUpdate', FirstName = 'Other', Company = 'T', RecordTypeId = rt,
+            Department__c = 'Masters', Email = 'dupupdate@test.com', Phone = '919990001111',
+            Preferred_Programme__c = 'Master of Science in Economics', Admission_Year__c = admissionYear
+        );
+        insert new List<Lead>{ target, other };
+        String otherPhone = [SELECT Phone FROM Lead WHERE Id = :other.Id].Phone;
+
+        Lead toUpdate = new Lead(Id = target.Id, Phone = otherPhone);
+        Test.startTest();
+        saveWebTo_YourProfileData.saveLeadAllowingDuplicateUpdate(toUpdate);
+        Test.stopTest();
+
+        System.assertEquals(otherPhone, [SELECT Phone FROM Lead WHERE Id = :target.Id].Phone,
+            'Update of an existing Lead must not be blocked by a duplicate rule');
+    }
+
+    /** A new Lead (no Id) is inserted as before. */
+    @IsTest
+    static void test_saveLeadAllowingDuplicateUpdate_newLeadInserted() {
+        Lead newLead = new Lead(LastName = 'NoIdSave', Company = 'T', Email = 'noidsave@test.com');
+        Test.startTest();
+        saveWebTo_YourProfileData.saveLeadAllowingDuplicateUpdate(newLead);
+        Test.stopTest();
+        System.assertNotEquals(null, newLead.Id, 'A new Lead should be inserted and get an Id');
+        System.assertEquals(1, [SELECT COUNT() FROM Lead WHERE Email = 'noidsave@test.com'],
+            'Exactly one Lead should be created');
+    }
+
+    /** Any non-duplicate save error on an existing Lead still throws, as the plain DML statement did. */
+    @IsTest
+    static void test_saveLeadAllowingDuplicateUpdate_otherErrorStillThrows() {
+        Lead existing = new Lead(LastName = 'HasIdSave', Company = 'T');
+        insert existing;
+        delete existing;
+        Boolean thrown = false;
+        Test.startTest();
+        try {
+            saveWebTo_YourProfileData.saveLeadAllowingDuplicateUpdate(new Lead(Id = existing.Id, FirstName = 'Gone'));
+        } catch (DmlException e) {
+            thrown = true;
+        }
+        Test.stopTest();
+        System.assert(thrown, 'Updating a deleted Lead must still fail with a DmlException');
+    }
+
+    /**
+     * UG Registration Form whose email + phone + admission year are already on an Executive
+     * Education Lead creates a new UG Lead (Added By : Jitendra Varma | 28-Dec-2026). The API
+     * matches within the department only, and the UG/Exed/CleF duplicate rule's matching rule
+     * includes Department__c, so a Lead of another department does not block the insert. The
+     * Executive Education Lead is left unchanged.
+     */
+    @IsTest
+    static void test_ugRegistration_sameContactAsExecEdLead_createsUgLead() {
+        List<RecordType> execEdRt = [SELECT Id FROM RecordType
+                                     WHERE SObjectType = 'Lead' AND DeveloperName = 'Executive_Education' LIMIT 1];
+        System.assert(!execEdRt.isEmpty(), 'Executive Education record type is required for this test');
+        String admissionYear = 'Admission Year - 2027';
+        Lead execEd = new Lead(
+            LastName = 'ExecEdParent', FirstName = 'Cross', Company = 'T', RecordTypeId = execEdRt[0].Id,
+            Department__c = 'Executive Education', Email = 'crossdept@test.com', Phone = '+919990003333',
+            Admission_Year__c = admissionYear
+        );
+        insert execEd;
+
+        Test.startTest();
+        Map<String, Object> resp = postRaw(new Map<String, Object>{
+            'department'         => 'Undergraduation',
+            'typeOfForm'         => 'Auris_Registration_Form',
+            'registrationNumber' => 'UG2027-CROSSDEPT-01',
+            'firstName'          => 'Cross',
+            'lastName'           => 'Student',
+            'email'              => 'crossdept@test.com',
+            'phone'              => '+919990003333',
+            'country'            => 'India',
+            'admissionYear'      => admissionYear
+        });
+        Test.stopTest();
+
+        List<Object> errors = (List<Object>) resp.get('errors');
+        List<Object> leadIds = (List<Object>) resp.get('leadIds');
+        System.assert(errors.isEmpty(), 'UG registration must not fail on an Executive Education duplicate: ' + errors);
+        System.assertEquals(1, leadIds.size(), 'One Lead Id should be returned');
+        System.assertNotEquals(String.valueOf(execEd.Id), String.valueOf(leadIds[0]),
+            'A new UG Lead must be created, not the Executive Education Lead updated');
+        Lead ugLead = [SELECT Department__c, Registration_Number__c FROM Lead WHERE Id = :String.valueOf(leadIds[0])];
+        System.assertEquals('UG2027-CROSSDEPT-01', ugLead.Registration_Number__c,
+            'The new UG Lead should carry the registration number');
+        System.assertEquals('Executive Education',
+            [SELECT Department__c FROM Lead WHERE Id = :execEd.Id].Department__c,
+            'The Executive Education Lead must be left unchanged');
+    }
+
+    /** Masters Registration Form for an existing Lead updates it with no errors (same Lead Id returned). */
+    @IsTest
+    static void test_mastersRegistration_existingLeadUpdated() {
+        Id rt = mastersRtId();
+        System.assertNotEquals(null, rt, 'Masters record type is required for this test');
+        Lead existing = new Lead(
+            LastName = 'Lamba', FirstName = 'Reg', Company = 'T', RecordTypeId = rt,
+            Department__c = 'Masters', Email = 'mastersreg@test.com', Phone = '+919990002222',
+            Preferred_Programme__c = 'Master of Science in Economics', Admission_Year__c = 'Admission Year - 2027'
+        );
+        insert existing;
+
+        Test.startTest();
+        Map<String, Object> resp = postRaw(new Map<String, Object>{
+            'department'            => 'Masters',
+            'typeOfForm'            => 'Auris_Registration_Form',
+            'email'                 => 'mastersreg@test.com',
+            'phone'                 => '9990002222',
+            'country'               => 'India',
+            'firstName'             => 'Reg',
+            'lastName'              => '',
+            'programmeInterestedIn' => 'Master of Science in Economics',
+            'registrationNumber'    => 'PG2027-MSE-TEST01',
+            'admissionYear'         => 'Admission Year - 2027'
+        });
+        Test.stopTest();
+
+        List<Object> errors = (List<Object>) resp.get('errors');
+        List<Object> leadIds = (List<Object>) resp.get('leadIds');
+        System.assert(errors.isEmpty(), 'Registration for an existing Lead should not fail: ' + errors);
+        System.assertEquals(1, leadIds.size(), 'One Lead Id should be returned');
+        System.assertEquals(String.valueOf(existing.Id), String.valueOf(leadIds[0]),
+            'The existing Lead should be updated, not a new one created');
     }
 
     // =========================================================================

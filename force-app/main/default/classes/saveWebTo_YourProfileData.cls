@@ -18,6 +18,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Author              Date            Description
 // ─────────────────────────────────────────────────────────────────────────────
+// Jitendra Varma      28-Dec-2026     saveLeadAllowingDuplicateUpdate: new Leads are
+//                                     also inserted with DuplicateRuleHeader.allowSave
+//                                     (all departments), so an Allow + Alert duplicate
+//                                     rule matching a Lead of another department no
+//                                     longer fails the insert. Block rules still block.
 // Jitendra Varma      15-Dec-2026     CLeF department only: registrationNumber is
 //                                     optional, and handleDuplicateLeadClef matches
 //                                     on Department + Admission Year + programme
@@ -677,7 +682,7 @@ global class saveWebTo_YourProfileData {
             // System.debug('Before upsert - Preferred_Programme__c: ' + newLead.Preferred_Programme__c);
 
             
-            upsert newLead;
+            saveLeadAllowingDuplicateUpdate(newLead);
             
             System.debug('After upsert - Lead ID: ' + newLead.Id);
             // System.debug('After upsert - Group_Tag__c: ' + newLead.Group_Tag__c);
@@ -922,6 +927,35 @@ global class saveWebTo_YourProfileData {
             return newLead;
         }
         return newLead;
+    }
+
+    /**
+    * @description Saves a Lead from this API. An existing Lead (has an Id) is updated even when an
+    *              active Lead duplicate rule reports a duplicate: this API has already picked the
+    *              Lead to update with its own matching, so an "Allow + Alert" duplicate rule must not
+    *              stop the save (in Apex an alert fails the DML unless allowSave is set). Applies to
+    *              every department. Only the duplicate rule header is set - assignment rules still
+    *              do not run. Any other save error still throws a DmlException, as the plain DML
+    *              statement did.
+    *              Added By : Jitendra Varma | 23-Dec-2026
+    *              Modified By : Jitendra Varma | 28-Dec-2026
+    *              A new Lead (no Id) is also inserted with allowSave, for every department: the API
+    *              found no Lead of the same department to update, so an "Allow + Alert" rule that
+    *              matches a Lead of another department (e.g. a UG registration whose email + phone
+    *              are on an Executive Education Lead) must not stop the insert. A "Block" rule still
+    *              blocks - allowSave does not override Block.
+    * @param leadRecord Lead to save
+    */
+    @TestVisible
+    private static void saveLeadAllowingDuplicateUpdate(Lead leadRecord) {
+        Database.DMLOptions dmlOptions = new Database.DMLOptions();
+        dmlOptions.DuplicateRuleHeader.allowSave = true;
+        dmlOptions.OptAllOrNone = true;
+        if (leadRecord.Id == null) {
+            Database.insert(leadRecord, dmlOptions);
+            return;
+        }
+        Database.update(leadRecord, dmlOptions);
     }
 
     /**
@@ -1487,7 +1521,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             // Query existing Preferred_Program__c records related to the lead
             Map<String, Preferred_Program__c> existingProgramMap = new Map<String, Preferred_Program__c>();
             for (Preferred_Program__c existingProgram : [
@@ -1683,7 +1717,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
     
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
     
             // Check create access for Educational_Detail__c
             if (!Schema.sObjectType.Educational_Detail__c.isCreateable()) {
@@ -1784,7 +1818,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
 
             // Query existing College_Education__c records related to the lead
             Map<String, College_Education__c> existingCollegeEducationMap = new Map<String, College_Education__c>();
@@ -1875,7 +1909,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             // Query existing Academic_Results__c records related to the lead
             Map<String, Academic_Results__c> existingAcademicResultsMap = new Map<String, Academic_Results__c>();
             for (Academic_Results__c existingResult : [
@@ -1952,7 +1986,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             // Query existing Employment_History__c records related to the lead
             Map<String, Employment_History__c> existingEmploymentHistoryMap = new Map<String, Employment_History__c>();
             for (Employment_History__c existingEmployment : [
@@ -2028,7 +2062,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             // Check create access for Standardised_Test_Score_s__c
             if (!Schema.sObjectType.Standardised_Test_Score_s__c.isCreateable()) {
                 throw new CustomException('User does not have create access to Standardised_Test_Score_s__c');
@@ -2148,7 +2182,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
 
             if (activities == null) {
                 //System.debug('Activities object is null.');
@@ -2256,7 +2290,7 @@ global class saveWebTo_YourProfileData {
     
             Lead leadToUpdate = new Lead(Id = leadId);
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate;
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             System.debug('Updated Lead timestamp: ' + formattedDate);
     
             if (siblings == null) {
@@ -2405,7 +2439,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             if (statement == null) {
                 return;
             }
@@ -2499,7 +2533,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             // Check read access for Document__c
             if (!Schema.sObjectType.Document__c.isAccessible()) {
                 throw new CustomException('User does not have read access to Document__c');
@@ -2627,7 +2661,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
             if (payments == null) {
                 return;
             }
@@ -2728,7 +2762,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
     
             // Check create access for Professional_Award_Achievement__c
             if (!Schema.sObjectType.Professional_Award_Achievement__c.isCreateable()) {
@@ -2825,7 +2859,7 @@ global class saveWebTo_YourProfileData {
             leadToUpdate.Auris_Last_Updated_Timestamp__c = formattedDate; // Store the formatted datetime as a String
             
             // Perform the update operation
-            update leadToUpdate;
+            saveLeadAllowingDuplicateUpdate(leadToUpdate);
     
             // Check create access for Last_School_Attended__c
             if (!Schema.sObjectType.Last_School_Attended__c.isCreateable()) {
