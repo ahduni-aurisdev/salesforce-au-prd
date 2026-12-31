@@ -18,6 +18,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Author              Date            Description
 // ─────────────────────────────────────────────────────────────────────────────
+// Jitendra Varma      31-Dec-2026     Departments other than UG: a payload with
+//                                     'leadId' (any form) updates that Lead after
+//                                     the UG Admission Form checks (valid Lead Id,
+//                                     same department, same registration number);
+//                                     no duplicate matching. Without 'leadId' the
+//                                     duplicate check runs as before.
+// Jitendra Varma      31-Dec-2026     Departments other than UG: applicationNumber and
+//                                     applicationDate from grpPrograms (the group of
+//                                     programmeInterestedIn, or the only group) are
+//                                     saved to Application_Number__c and
+//                                     Application_Date__c. A top-level value still
+//                                     wins; blank values never clear the field.
 // Jitendra Varma      28-Dec-2026     saveLeadAllowingDuplicateUpdate: new Leads are
 //                                     also inserted with DuplicateRuleHeader.allowSave
 //                                     (all departments), so an Allow + Alert duplicate
@@ -512,9 +524,20 @@ global class saveWebTo_YourProfileData {
         } else {
             // Modified By : Jitendra Varma | 15-Dec-2026
             // CLeF has its own duplicate rule (phone optional); all other departments unchanged.
-            existingLead = isClefDepartment(department)
-                ? handleDuplicateLeadClef(payloadMap, department)
-                : handleDuplicateLeadMasters(payloadMap, department, typeOfForm);
+            // Modified By : Jitendra Varma | 31-Dec-2026
+            // When the payload has a 'leadId' (any form), that Lead is updated after the same
+            // checks as the UG Admission Form (valid Lead Id, same department, same registration
+            // number) - no duplicate matching. Without a 'leadId' the duplicate check runs as before.
+            Lead leadIdLead = hasLeadId(payloadMap)
+                ? resolveAdmissionLead(payloadMap, department, registrationNumber)
+                : null;
+            if (leadIdLead != null) {
+                existingLead = leadIdLead;
+            } else {
+                existingLead = isClefDepartment(department)
+                    ? handleDuplicateLeadClef(payloadMap, department)
+                    : handleDuplicateLeadMasters(payloadMap, department, typeOfForm);
+            }
 
             newLead = (existingLead != null) ? existingLead : new Lead(RecordTypeId = recordTypeId);
         }
@@ -604,7 +627,15 @@ global class saveWebTo_YourProfileData {
                 System.debug('Failed to map ' + mapRec.JSON_Key__c + ' to ' + mapRec.Label + ': ' + e.getMessage());
             }
         }
-    
+
+        // Added By : Jitendra Varma | 31-Dec-2026
+        // Departments other than UG: Auris sends the application number and date only inside
+        // grpPrograms, which the mappings above do not read. Save them on the Lead from the
+        // group of the Lead's programme. UG keeps its own group slot logic above.
+        if (!UG_DEPARTMENT.equalsIgnoreCase(department)) {
+            applyGroupApplicationDetails(newLead, payloadMap);
+        }
+
         // Handle special business logic
         if (String.isBlank(newLead.LastName)) {
             newLead.LastName = '.';
@@ -1189,6 +1220,102 @@ global class saveWebTo_YourProfileData {
     private static final String CLEF_EMAIL_KEY = 'email';
     private static final String CLEF_PHONE_KEY = 'phone';
     private static final String CLEF_PROGRAMME_KEY = 'programmeInterestedIn';
+    // grpPrograms keys read for departments other than UG (31-Dec-2026).
+    private static final String GROUP_PROGRAMS_KEY = 'grpPrograms';
+    private static final String GROUP_PROGRAMMES_KEY = 'programmes';
+    private static final String GROUP_PROGRAMS_ALIAS_KEY = 'programs';
+    private static final String GROUP_PROGRAMME_NAME_KEY = 'programInterestedIn';
+    private static final String APPLICATION_NUMBER_KEY = 'applicationNumber';
+    private static final String APPLICATION_DATE_KEY = 'applicationDate';
+
+    /**
+    * @description Departments other than UG: saves Application_Number__c and Application_Date__c
+    *              from grpPrograms. Uses the group whose programmes contain the payload's
+    *              programmeInterestedIn; when none does and there is exactly one group, that group.
+    *              A top-level applicationNumber / applicationDate in the payload (mapped for Masters
+    *              and PhD) is kept and not replaced. A blank, missing or invalid value leaves the
+    *              Lead's field unchanged - an existing value is never cleared.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    * @param targetLead Lead being saved (not yet saved)
+    * @param payloadMap Auris payload
+    */
+    @TestVisible
+    private static void applyGroupApplicationDetails(Lead targetLead, Map<String, Object> payloadMap) {
+        Map<String, Object> groupMap = findApplicationGroup(payloadMap);
+        if (groupMap == null) {
+            return;
+        }
+        String appNumber = textValue(groupMap.get(APPLICATION_NUMBER_KEY));
+        if (String.isNotBlank(appNumber) && String.isBlank(textValue(payloadMap.get(APPLICATION_NUMBER_KEY)))) {
+            targetLead.Application_Number__c = appNumber.trim();
+        }
+        String appDate = textValue(groupMap.get(APPLICATION_DATE_KEY));
+        if (String.isNotBlank(appDate) && String.isBlank(textValue(payloadMap.get(APPLICATION_DATE_KEY)))) {
+            try {
+                targetLead.Application_Date__c = Date.valueOf(appDate.trim());
+            } catch (TypeException e) {
+                System.debug('Invalid grpPrograms applicationDate, Application_Date__c left unchanged: ' + appDate);
+            }
+        }
+    }
+
+    /**
+    * @description Returns the grpPrograms group for the payload's programmeInterestedIn, the only
+    *              group when none matches, or null. Items that are not JSON objects are skipped.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    * @param payloadMap Auris payload
+    * @return Matching group map, or null
+    */
+    private static Map<String, Object> findApplicationGroup(Map<String, Object> payloadMap) {
+        Object groupsValue = payloadMap.get(GROUP_PROGRAMS_KEY);
+        if (!(groupsValue instanceof List<Object>)) {
+            return null;
+        }
+        List<Map<String, Object>> groups = new List<Map<String, Object>>();
+        for (Object item : (List<Object>) groupsValue) {
+            if (item instanceof Map<String, Object>) {
+                groups.add((Map<String, Object>) item);
+            }
+        }
+        String programme = textValue(payloadMap.get(CLEF_PROGRAMME_KEY));
+        if (String.isNotBlank(programme)) {
+            for (Map<String, Object> groupMap : groups) {
+                if (groupHasProgramme(groupMap, programme.trim())) {
+                    return groupMap;
+                }
+            }
+        }
+        return (groups.size() == 1) ? groups[0] : null;
+    }
+
+    /**
+    * @description True when a grpPrograms group lists the programme (case-insensitive), under
+    *              'programmes' or the older 'programs' key.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    */
+    private static Boolean groupHasProgramme(Map<String, Object> groupMap, String programme) {
+        Object programmesValue = groupMap.containsKey(GROUP_PROGRAMMES_KEY)
+            ? groupMap.get(GROUP_PROGRAMMES_KEY)
+            : groupMap.get(GROUP_PROGRAMS_ALIAS_KEY);
+        if (!(programmesValue instanceof List<Object>)) {
+            return false;
+        }
+        for (Object item : (List<Object>) programmesValue) {
+            if (item instanceof Map<String, Object>
+                    && programme.equalsIgnoreCase(textValue(((Map<String, Object>) item).get(GROUP_PROGRAMME_NAME_KEY)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+    * @description A JSON value as text: null stays null, anything else is String.valueOf.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    */
+    private static String textValue(Object value) {
+        return (value == null) ? null : String.valueOf(value);
+    }
 
     /**
      * @description Resolve both supported UG names to the department used by form metadata.
@@ -1216,6 +1343,14 @@ global class saveWebTo_YourProfileData {
     // @param registrationNumber  Payload registrationNumber (already validated as not blank)
     // @return                    The Lead to update
     @TestVisible
+    // Added By : Jitendra Varma | 31-Dec-2026
+    // True when the payload has a non-blank 'leadId' - departments other than UG then update
+    // that Lead (checked by resolveAdmissionLead) instead of running the duplicate check.
+    private static Boolean hasLeadId(Map<String, Object> payloadMap) {
+        Object rawLeadId = payloadMap.get(LEAD_ID_KEY);
+        return rawLeadId != null && String.isNotBlank(String.valueOf(rawLeadId));
+    }
+
     private static Lead resolveAdmissionLead(Map<String, Object> payloadMap, String department, String registrationNumber) {
         Object rawLeadId = payloadMap.get(LEAD_ID_KEY);
         String leadIdValue = (rawLeadId == null) ? null : String.valueOf(rawLeadId).trim();
@@ -1248,7 +1383,10 @@ global class saveWebTo_YourProfileData {
         }
         Lead lead = leads[0];
 
+        // A CLeF payload may have no registrationNumber (31-Dec-2026) - then there is nothing to
+        // compare. UG always has one (checked in processSingleRecord), so UG is unchanged.
         if (String.isNotBlank(lead.Registration_Number__c)
+                && String.isNotBlank(registrationNumber)
                 && !lead.Registration_Number__c.trim().equalsIgnoreCase(registrationNumber.trim())) {
             throw new CustomException('leadId "' + leadIdValue + '" belongs to Registration Number "'
                 + lead.Registration_Number__c + '", but the payload has "' + registrationNumber + '".');

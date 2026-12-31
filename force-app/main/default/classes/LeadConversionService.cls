@@ -17,6 +17,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Author            Date            Description
 // ─────────────────────────────────────────────────────────────────────────────
+// Jitendra Varma    31-Dec-2026     Masters path (Masters, PhD, CLeF, Executive
+//                                  Education): optional 'applicationDate'
+//                                  (yyyy-MM-dd) on each ProgramsInterestedIn item
+//                                  is saved to that Opportunity's
+//                                  Application_Initiated_Date__c (new and re-sent
+//                                  Opportunities; it wins over the Lead's date).
+//                                  First conversion also saves the first
+//                                  applicationNumber / applicationDate on the Lead.
+//                                  Blank or invalid values change nothing.
 // Jitendra Varma    15-Dec-2026     CLeF Leads only (Masters conversion path): new
 //                                  Opportunities start at "Application Received" and
 //                                  get Track_Preferences__c from the payload key
@@ -1805,6 +1814,8 @@ global with sharing class LeadConversionService {
             Set<String> existingApplicationNumbers = new Set<String>();
             Map<Id, String> opportunityIdsWithProgram = new Map<Id, String>();
             List<Opportunity> opportunitiesToInsert = new List<Opportunity>();
+            // Payload applicationDate of each new Opportunity, same order as opportunitiesToInsert (31-Dec-2026)
+            List<Date> newOpportunityApplicationDates = new List<Date>();
             Set<Id> opportunityIds = new Set<Id>();
             // Only the opportunities named in this API payload (new inserts + re-sent application
             // numbers) get field mapping; other existing opportunities on the Account are left untouched.
@@ -1916,6 +1927,8 @@ global with sharing class LeadConversionService {
                         if (!duplicateOpps.isEmpty()) {
                             duplicateFound = true;
                             payloadOpportunityIds.add(duplicateOpps[0].Id);
+                            // 31-Dec-2026: a re-sent applicationDate updates the existing Opportunity
+                            rememberPayloadApplicationDate(duplicateOpps[0].Id, programApplicationDate(programMap));
                             System.debug('Skipping duplicate opportunity for Application#: ' + applicationNumber +
                                        ' | Existing Opportunity ID: ' + duplicateOpps[0].Id);
                         }
@@ -2021,11 +2034,15 @@ global with sharing class LeadConversionService {
                     }
 
                     opportunitiesToInsert.add(opp);
+                    newOpportunityApplicationDates.add(programApplicationDate(programMap));
                 }
 
                 // Insert new opportunities
                 if (!opportunitiesToInsert.isEmpty()) {
                     insert opportunitiesToInsert;
+                    for (Integer i = 0; i < opportunitiesToInsert.size(); i++) {
+                        rememberPayloadApplicationDate(opportunitiesToInsert[i].Id, newOpportunityApplicationDates[i]);
+                    }
                     for (Opportunity opp : opportunitiesToInsert) {
                         opportunityIds.add(opp.Id);
                         payloadOpportunityIds.add(opp.Id);
@@ -2105,6 +2122,11 @@ global with sharing class LeadConversionService {
         if (applyClefLeadValues(freshLead, payloadMap)) {
             leadNeedsUpdate = true;
         }
+        // 31-Dec-2026: ProgramsInterestedIn applicationNumber / applicationDate saved on the Lead
+        // in the same update; the field mapping then copies them to the Account and Opportunity.
+        if (applyLeadApplicationDetails(freshLead, payloadMap)) {
+            leadNeedsUpdate = true;
+        }
         
         // Single DML update
         if (leadNeedsUpdate) {
@@ -2123,7 +2145,9 @@ global with sharing class LeadConversionService {
         System.debug('Converted Status set: ' + convertedStatus);
     
         List<Opportunity> opportunitiesToInsert = new List<Opportunity>();
-    
+        // Payload applicationDate of each new Opportunity, same order as opportunitiesToInsert (31-Dec-2026)
+        List<Date> newOpportunityApplicationDates = new List<Date>();
+
         // Get RecordType DeveloperName SAFELY with null check
         String recordTypeDevName = null;
         
@@ -2336,8 +2360,9 @@ global with sharing class LeadConversionService {
                 } else {
                     opp.OwnerId = freshLead.OwnerId;
                 }
-    
+
                 opportunitiesToInsert.add(opp);
+                newOpportunityApplicationDates.add(programApplicationDate(programMap));
             }
             System.debug('Total Opportunities prepared: ' + opportunitiesToInsert.size());
         }
@@ -2376,6 +2401,9 @@ global with sharing class LeadConversionService {
             }
             insert opportunitiesToInsert;
             System.debug('Inserted Opportunities: ' + opportunitiesToInsert);
+            for (Integer i = 0; i < opportunitiesToInsert.size(); i++) {
+                rememberPayloadApplicationDate(opportunitiesToInsert[i].Id, newOpportunityApplicationDates[i]);
+            }
         }
     
         if (result.isSuccess()) {
@@ -3536,6 +3564,87 @@ global with sharing class LeadConversionService {
         return trimmed;
     }
 
+    // ProgramsInterestedIn keys for the application number / date (31-Dec-2026).
+    private static final String PROGRAM_APPLICATION_NUMBER_KEY = 'applicationNumber';
+    private static final String PROGRAM_APPLICATION_DATE_KEY = 'applicationDate';
+    // Opportunity Id -> applicationDate sent for it in ProgramsInterestedIn (this transaction).
+    // mapFieldsToOpportunityAndAccountMasters applies it last, so it wins over the Lead's date.
+    private static Map<Id, Date> payloadApplicationDates = new Map<Id, Date>();
+
+    /**
+    * @description applicationDate (yyyy-MM-dd) of one ProgramsInterestedIn item, or null when it
+    *              is missing, blank or not a valid date.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    * @param programMap One ProgramsInterestedIn item
+    * @return Application date, or null
+    */
+    @TestVisible
+    private static Date programApplicationDate(Map<String, Object> programMap) {
+        String value = payloadString(programMap, PROGRAM_APPLICATION_DATE_KEY);
+        if (String.isBlank(value)) {
+            return null;
+        }
+        try {
+            return Date.valueOf(value.trim());
+        } catch (TypeException e) {
+            System.debug('Invalid ProgramsInterestedIn applicationDate ignored: ' + value);
+            return null;
+        }
+    }
+
+    /**
+    * @description Remembers the payload applicationDate of an Opportunity, so the field mapping
+    *              saves it to Application_Initiated_Date__c. No date: nothing is remembered.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    */
+    private static void rememberPayloadApplicationDate(Id opportunityId, Date applicationDate) {
+        if (opportunityId != null && applicationDate != null) {
+            payloadApplicationDates.put(opportunityId, applicationDate);
+        }
+    }
+
+    /**
+    * @description First conversion (Masters path: Masters, PhD, CLeF, Executive Education): saves
+    *              the first applicationNumber and the first valid applicationDate found in
+    *              ProgramsInterestedIn on the Lead. Missing, blank or invalid values change nothing.
+    *              Added By : Jitendra Varma | 31-Dec-2026
+    * @param lead Lead about to be converted (updated by the caller)
+    * @param payloadMap Conversion payload
+    * @return True when the Lead was changed
+    */
+    @TestVisible
+    private static Boolean applyLeadApplicationDetails(Lead lead, Map<String, Object> payloadMap) {
+        Object programsValue = (payloadMap == null) ? null : payloadMap.get('ProgramsInterestedIn');
+        if (lead == null || !(programsValue instanceof List<Object>)) {
+            return false;
+        }
+        String applicationNumber;
+        Date applicationDate;
+        for (Object item : (List<Object>) programsValue) {
+            if (!(item instanceof Map<String, Object>)) {
+                continue;
+            }
+            Map<String, Object> programMap = (Map<String, Object>) item;
+            String itemNumber = payloadString(programMap, PROGRAM_APPLICATION_NUMBER_KEY);
+            if (applicationNumber == null && String.isNotBlank(itemNumber)) {
+                applicationNumber = itemNumber.trim();
+            }
+            if (applicationDate == null) {
+                applicationDate = programApplicationDate(programMap);
+            }
+        }
+        Boolean changed = false;
+        if (applicationNumber != null && applicationNumber != lead.Application_Number__c) {
+            lead.Application_Number__c = applicationNumber;
+            changed = true;
+        }
+        if (applicationDate != null && applicationDate != lead.Application_Date__c) {
+            lead.Application_Date__c = applicationDate;
+            changed = true;
+        }
+        return changed;
+    }
+
     /** @description Payload value as text, or null when the key is missing or null. */
     private static String payloadString(Map<String, Object> payloadMap, String key) {
         if (payloadMap == null || !payloadMap.containsKey(key) || payloadMap.get(key) == null) {
@@ -3726,6 +3835,12 @@ global with sharing class LeadConversionService {
                 //opportunity.ContactId  = lead.ConvertedContactId;
 
                 mapExecutiveEducationFields(lead, opportunity, accountId); //added by rishav
+
+                // 31-Dec-2026: an applicationDate sent for this Opportunity in ProgramsInterestedIn
+                // wins over the Lead's Application Date (set above). None sent: unchanged.
+                if (payloadApplicationDates.containsKey(opportunity.Id)) {
+                    opportunity.Application_Initiated_Date__c = payloadApplicationDates.get(opportunity.Id);
+                }
 
                 opportunityToBeUpdated.add(opportunity); 
 

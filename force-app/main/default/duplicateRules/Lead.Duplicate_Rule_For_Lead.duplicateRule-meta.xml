@@ -3,14 +3,35 @@
     <actionOnInsert>Block</actionOnInsert>
     <actionOnUpdate>Allow</actionOnUpdate>
     <alertText>Use one of these records?</alertText>
-    <description>For Phone + Email + Progr1 ----&gt; Combination (Masters Department)</description>
+    <description>Phone + Email + Preferred Programme + Admission Year (Masters, PhD, CLeF, Executive Education). A second programme in the same year is a new Lead. UG uses Undergradution_Duplicate_Lead. Updated 30-Dec-2026.</description>
     <duplicateRuleFilter>
-        <booleanFilter xsi:nil="true"/>
+        <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
         <duplicateRuleFilterItems>
             <field>RecordType</field>
             <operation>equals</operation>
             <value>Masters</value>
             <sortOrder>1</sortOrder>
+            <table>Lead</table>
+        </duplicateRuleFilterItems>
+        <duplicateRuleFilterItems>
+            <field>RecordType</field>
+            <operation>equals</operation>
+            <value>Phd</value>
+            <sortOrder>2</sortOrder>
+            <table>Lead</table>
+        </duplicateRuleFilterItems>
+        <duplicateRuleFilterItems>
+            <field>RecordType</field>
+            <operation>equals</operation>
+            <value>CLeF</value>
+            <sortOrder>3</sortOrder>
+            <table>Lead</table>
+        </duplicateRuleFilterItems>
+        <duplicateRuleFilterItems>
+            <field>RecordType</field>
+            <operation>equals</operation>
+            <value>Executive Education</value>
+            <sortOrder>4</sortOrder>
             <table>Lead</table>
         </duplicateRuleFilterItems>
     </duplicateRuleFilter>
@@ -20,7 +41,7 @@
         <objectMapping xsi:nil="true"/>
     </duplicateRuleMatchRules>
     <isActive>true</isActive>
-    <masterLabel>Duplicate Rule For Lead</masterLabel>
+    <masterLabel>Masters/PhD/CLeF/ExEd Duplicate Lead</masterLabel>
     <operationsOnUpdate>Alert</operationsOnUpdate>
     <securityOption>EnforceSharingRules</securityOption>
     <sortOrder>3</sortOrder>

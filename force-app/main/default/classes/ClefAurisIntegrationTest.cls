@@ -8,10 +8,15 @@
  *                registrationNumber / phone / trackPreferences saved on the Lead.
  *              - Validation rule CLeF_Lost_Reason_Required.
  *              - Regression: Masters registration and conversion are unchanged.
+ *              - Departments other than UG (31-Dec-2026): applicationNumber / applicationDate
+ *                from grpPrograms saved to Application_Number__c / Application_Date__c;
+ *                a payload leadId updates that Lead after the UG Admission Form checks;
+ *                conversion ProgramsInterestedIn applicationDate saved to the Opportunity
+ *                Application_Initiated_Date__c and (first conversion) the Lead.
  * @author Jitendra Varma
  * @date 15-Dec-2026
- * @version 1.0
- * @lastModified 15-Dec-2026
+ * @version 1.1
+ * @lastModified 31-Dec-2026
  */
 @IsTest
 private class ClefAurisIntegrationTest {
@@ -267,6 +272,305 @@ private class ClefAurisIntegrationTest {
             'Masters must still require registrationNumber');
     }
 
+    // ─────────────── application number / date from grpPrograms (31-Dec-2026) ───────────────
+
+    private static Map<String, Object> applicationGroup(String programme, Object appNumber, Object appDate) {
+        return new Map<String, Object>{
+            'grptag' => 'TAG-' + programme,
+            'applicationNumber' => appNumber,
+            'applicationDate' => appDate,
+            'programmes' => new List<Object>{
+                new Map<String, Object>{ 'programInterestedIn' => programme, 'major' => '' }
+            }
+        };
+    }
+
+    @IsTest
+    static void clefSavesApplicationNumberAndDateFromGroup() {
+        Map<String, Object> payload = clefRegistration('app.group@clef-test.com');
+        payload.put('grpPrograms', new List<Object>{ applicationGroup(CLEF_PROGRAMME, 'AGCP2027-1-01', '2026-12-28') });
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals('AGCP2027-1-01', lead.Application_Number__c, 'CLeF must save applicationNumber from grpPrograms');
+        System.assertEquals(Date.newInstance(2026, 12, 28), lead.Application_Date__c, 'CLeF must save applicationDate from grpPrograms');
+    }
+
+    @IsTest
+    static void executiveEducationSavesApplicationNumberAndDateFromGroup() {
+        Map<String, Object> payload = new Map<String, Object>{
+            'department' => 'Executive Education',
+            'typeOfForm' => REGISTRATION_FORM,
+            'leadStatus' => 'Application Initiated',
+            'email' => 'exed.group@clef-test.com',
+            'firstName' => 'Mihir',
+            'lastName' => 'Raval',
+            'phone' => '+919876543203',
+            'admissionYear' => ADMISSION_YEAR,
+            'registrationNumber' => 'EXCED2027-9999',
+            'programmeInterestedIn' => 'Fin4NonFin',
+            'grpPrograms' => new List<Object>{ applicationGroup('Fin4NonFin', 'EXCED2027-9999-718', '2026-12-28') }
+        };
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals('EXCED2027-9999-718', lead.Application_Number__c, 'Executive Education must save applicationNumber from grpPrograms');
+        System.assertEquals(Date.newInstance(2026, 12, 28), lead.Application_Date__c, 'Executive Education must save applicationDate from grpPrograms');
+    }
+
+    @IsTest
+    static void groupOfThePayloadProgrammeIsUsed() {
+        Map<String, Object> payload = clefRegistration('app.twogroups@clef-test.com');
+        payload.put('grpPrograms', new List<Object>{
+            applicationGroup('AGCP', 'OTHER-01', '2026-12-01'),
+            applicationGroup(CLEF_PROGRAMME.toUpperCase(), 'MATCH-02', '2026-12-02')
+        });
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals('MATCH-02', lead.Application_Number__c, 'The group of programmeInterestedIn (any case) must be used');
+        System.assertEquals(Date.newInstance(2026, 12, 2), lead.Application_Date__c, 'The date must come from the same group');
+    }
+
+    @IsTest
+    static void severalGroupsWithoutProgrammeMatchSaveNothing() {
+        Map<String, Object> payload = clefRegistration('app.nomatch@clef-test.com');
+        payload.put('grpPrograms', new List<Object>{
+            applicationGroup('AGCP', 'NOPE-01', '2026-12-01'),
+            applicationGroup('Gemba', 'NOPE-02', '2026-12-02')
+        });
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals(null, lead.Application_Number__c, 'No group can be chosen, so nothing is saved');
+        System.assertEquals(null, lead.Application_Date__c, 'No group can be chosen, so no date is saved');
+    }
+
+    @IsTest
+    static void blankOrInvalidGroupValuesKeepExistingValues() {
+        Lead existing = newClefLead('app.keep@clef-test.com');
+        existing.Application_Number__c = 'KEEP-01';
+        existing.Application_Date__c = Date.newInstance(2026, 11, 1);
+        update existing;
+
+        Map<String, Object> payload = clefRegistration('app.keep@clef-test.com');
+        payload.put('grpPrograms', new List<Object>{ applicationGroup(CLEF_PROGRAMME, '  ', 'not-a-date') });
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals(existing.Id, leadId, 'The existing CLeF Lead must be updated');
+        System.assertEquals('KEEP-01', lead.Application_Number__c, 'A blank applicationNumber must not clear the field');
+        System.assertEquals(Date.newInstance(2026, 11, 1), lead.Application_Date__c, 'An invalid applicationDate must not change the field');
+    }
+
+    @IsTest
+    static void groupValuesUpdateExistingLead() {
+        Lead existing = newClefLead('app.update@clef-test.com');
+        existing.Application_Number__c = 'OLD-01';
+        update existing;
+
+        Map<String, Object> payload = clefRegistration('app.update@clef-test.com');
+        payload.put('grpPrograms', new List<Object>{ applicationGroup(CLEF_PROGRAMME, 'NEW-02', '2026-12-30') });
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals(existing.Id, leadId, 'The existing CLeF Lead must be updated');
+        System.assertEquals('NEW-02', lead.Application_Number__c, 'A new applicationNumber from grpPrograms must replace the old one');
+        System.assertEquals(Date.newInstance(2026, 12, 30), lead.Application_Date__c, 'applicationDate must be saved on the existing Lead');
+    }
+
+    @IsTest
+    static void mastersTopLevelApplicationValuesStillWin() {
+        Map<String, Object> payload = new Map<String, Object>{
+            'department' => MASTERS,
+            'typeOfForm' => REGISTRATION_FORM,
+            'email' => 'masters.toplevel@clef-test.com',
+            'lastName' => 'TopLevel',
+            'phone' => '+919876500077',
+            'admissionYear' => ADMISSION_YEAR,
+            'registrationNumber' => 'MAST2027-0077',
+            'programmeInterestedIn' => 'Master of Business Administration',
+            'applicationNumber' => 'TOP-01',
+            'applicationDate' => '2026-12-15',
+            'grpPrograms' => new List<Object>{ applicationGroup('Master of Business Administration', 'GROUP-01', '2026-12-20') }
+        };
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Application_Number__c, Application_Date__c FROM Lead WHERE Id = :leadId];
+        System.assertEquals('TOP-01', lead.Application_Number__c, 'A top-level applicationNumber must not be replaced by grpPrograms');
+        System.assertEquals(Date.newInstance(2026, 12, 15), lead.Application_Date__c, 'A top-level applicationDate must not be replaced by grpPrograms');
+    }
+
+    // ─────────────── leadId for departments other than UG (31-Dec-2026) ───────────────
+
+    private static Map<String, Object> leadIdPayload(Object leadId, String department) {
+        return new Map<String, Object>{
+            'leadId' => leadId,
+            'leadStatus' => 'Application Initiated',
+            'department' => department,
+            'typeOfForm' => REGISTRATION_FORM,
+            'email' => 'leadid.other@clef-test.com',
+            'grpPrograms' => new List<Object>{ applicationGroup('AGCP', 'LEADID-01', '2026-12-28') }
+        };
+    }
+
+    private static String leadIdError(Map<String, Object> payload) {
+        try {
+            saveWebTo_YourProfileData.processSingleRecord(payload);
+        } catch (saveWebTo_YourProfileData.CustomException e) {
+            return e.getMessage();
+        }
+        return null;
+    }
+
+    @IsTest
+    static void clefLeadIdUpdatesThatLeadWithoutDuplicateCheck() {
+        Lead target = newClefLead('leadid.target@clef-test.com');
+        Map<String, Object> payload = leadIdPayload(String.valueOf(target.Id), 'Clef');
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        Lead lead = [SELECT Status, Preferred_Programme__c, Application_Number__c, Application_Date__c
+                     FROM Lead WHERE Id = :target.Id];
+        System.assertEquals(target.Id, leadId, 'The Lead given by leadId must be updated');
+        System.assertEquals('Application Initiated', lead.Status, 'Status must be updated on the leadId Lead');
+        System.assertEquals(CLEF_PROGRAMME, lead.Preferred_Programme__c, 'No programmeInterestedIn was sent, so the programme is kept');
+        System.assertEquals('LEADID-01', lead.Application_Number__c, 'The only grpPrograms group gives the application number');
+        System.assertEquals(Date.newInstance(2026, 12, 28), lead.Application_Date__c, 'The only grpPrograms group gives the application date');
+        System.assertEquals(0, [SELECT COUNT() FROM Lead WHERE Email = 'leadid.other@clef-test.com' AND Id != :target.Id],
+            'No new Lead may be created when leadId is sent');
+    }
+
+    @IsTest
+    static void leadIdIsUsedEvenWhenProgrammeDiffers() {
+        Lead target = newClefLead('leadid.programme@clef-test.com');
+        Map<String, Object> payload = leadIdPayload(String.valueOf(target.Id), CLEF);
+        payload.put('programmeInterestedIn', 'AGCP');
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        System.assertEquals(target.Id, leadId, 'leadId wins - there is no programme check');
+        System.assertEquals('AGCP', [SELECT Preferred_Programme__c FROM Lead WHERE Id = :target.Id].Preferred_Programme__c,
+            'The payload programme is saved on the leadId Lead');
+    }
+
+    @IsTest
+    static void leadIdAcceptedWithoutPayloadRegistrationNumber() {
+        Lead target = newClefLead('leadid.noreg@clef-test.com');
+        target.Registration_Number__c = 'AGCP-LEADID-01';
+        update target;
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(leadIdPayload(String.valueOf(target.Id), CLEF));
+        Test.stopTest();
+
+        System.assertEquals(target.Id, leadId, 'A CLeF payload without registrationNumber has nothing to compare');
+    }
+
+    @IsTest
+    static void executiveEducationLeadIdUpdatesThatLead() {
+        Lead target = new Lead(
+            RecordTypeId = recordTypeId('Lead', 'Executive_Education'),
+            LastName = 'ExEd', Email = 'leadid.exed@clef-test.com', Phone = '+919876500088',
+            Department__c = 'Executive Education', Admission_Year__c = ADMISSION_YEAR,
+            Preferred_Programme__c = 'Fin4NonFin', Registration_Number__c = 'EXCED2027-0088', Status = 'New Lead'
+        );
+        insert target;
+        Map<String, Object> payload = leadIdPayload(String.valueOf(target.Id), 'Executive Education');
+        payload.put('registrationNumber', 'EXCED2027-0088');
+        payload.put('grpPrograms', new List<Object>{ applicationGroup('Fin4NonFin', 'EXCED2027-0088-718', '2026-12-28') });
+
+        Test.startTest();
+        Id leadId = saveWebTo_YourProfileData.processSingleRecord(payload);
+        Test.stopTest();
+
+        System.assertEquals(target.Id, leadId, 'Executive Education must update the leadId Lead');
+        System.assertEquals('EXCED2027-0088-718', [SELECT Application_Number__c FROM Lead WHERE Id = :target.Id].Application_Number__c,
+            'The application number must be saved on the leadId Lead');
+    }
+
+    @IsTest
+    static void badLeadIdIsRejected() {
+        Lead clefLead = newClefLead('leadid.bad@clef-test.com');
+        clefLead.Registration_Number__c = 'AGCP-REG-A';
+        update clefLead;
+        Lead gone = newClefLead('leadid.gone@clef-test.com');
+        Id goneId = gone.Id;
+        delete gone;
+
+        Map<String, Object> otherReg = leadIdPayload(String.valueOf(clefLead.Id), CLEF);
+        otherReg.put('registrationNumber', 'AGCP-REG-B');
+
+        Test.startTest();
+        String notAnId = leadIdError(leadIdPayload('not-an-id', CLEF));
+        String notALead = leadIdError(leadIdPayload(UserInfo.getUserId(), CLEF));
+        String notFound = leadIdError(leadIdPayload(String.valueOf(goneId), CLEF));
+        Map<String, Object> mastersPayload = leadIdPayload(String.valueOf(clefLead.Id), MASTERS);
+        mastersPayload.put('registrationNumber', 'AGCP-REG-A');
+        String otherDepartment = leadIdError(mastersPayload);
+        String otherRegistration = leadIdError(otherReg);
+        Test.stopTest();
+
+        System.assert(notAnId != null && notAnId.contains('not a valid Salesforce Id'), 'Invalid Id must be rejected: ' + notAnId);
+        System.assert(notALead != null && notALead.contains('not a Lead Id'), 'A non-Lead Id must be rejected: ' + notALead);
+        System.assert(notFound != null && notFound.contains('no Lead found'), 'A missing Lead must be rejected: ' + notFound);
+        System.assert(otherDepartment != null && otherDepartment.contains('belongs to department'),
+            'A Lead of another department must be rejected: ' + otherDepartment);
+        System.assert(otherRegistration != null && otherRegistration.contains('belongs to Registration Number'),
+            'A different registration number must be rejected: ' + otherRegistration);
+        System.assertEquals(0, [SELECT COUNT() FROM Lead WHERE Email = 'leadid.other@clef-test.com'],
+            'A rejected call must not create a Lead');
+    }
+
+    @IsTest
+    static void applyGroupApplicationDetailsBulk() {
+        String bulkEmailPattern = BULK_EMAIL_PREFIX + '%';
+        Date applicationDate = Date.newInstance(2026, 12, 28);
+        List<Lead> leads = [SELECT Id, Application_Number__c, Application_Date__c FROM Lead
+                            WHERE Email LIKE :bulkEmailPattern ORDER BY Email];
+        System.assertEquals(BULK_SIZE, leads.size(), 'Test setup must provide the bulk CLeF Leads');
+
+        Test.startTest();
+        for (Integer i = 0; i < leads.size(); i++) {
+            Map<String, Object> payload = new Map<String, Object>{
+                'programmeInterestedIn' => CLEF_PROGRAMME,
+                'grpPrograms' => new List<Object>{ applicationGroup(CLEF_PROGRAMME, 'BULK-' + i, '2026-12-28') }
+            };
+            saveWebTo_YourProfileData.applyGroupApplicationDetails(leads[i], payload);
+        }
+        update leads;
+        Test.stopTest();
+
+        Integer saved = [SELECT COUNT() FROM Lead WHERE Email LIKE :bulkEmailPattern
+                         AND Application_Number__c LIKE 'BULK-%' AND Application_Date__c = :applicationDate];
+        System.assertEquals(BULK_SIZE, saved, 'Every bulk Lead must get its application number and date');
+    }
+
     // ───────────────────────────── conversion ─────────────────────────────
 
     @IsTest
@@ -358,6 +662,158 @@ private class ClefAurisIntegrationTest {
         Opportunity opp = [SELECT RecordTypeId, Track_Preferences__c FROM Opportunity WHERE Application_Number__c = 'MASTERS-APP-1'];
         System.assertEquals(recordTypeId('Opportunity', MASTERS), opp.RecordTypeId, 'A Masters Opportunity must keep the Masters record type');
         System.assertEquals(null, opp.Track_Preferences__c, 'A Masters Opportunity must not get track preferences');
+    }
+
+    // ─────────────── conversion applicationDate (31-Dec-2026) ───────────────
+
+    private static Map<String, Object> clefConversionWithDate(Id leadId, String applicationNumber, String applicationDate) {
+        Map<String, Object> payload = clefConversion(leadId, applicationNumber);
+        payload.put('ProgramsInterestedIn', new List<Object>{
+            new Map<String, Object>{
+                'ProgramName' => CLEF_PROGRAMME,
+                'applicationNumber' => applicationNumber,
+                'applicationDate' => applicationDate
+            }
+        });
+        return payload;
+    }
+
+    @IsTest
+    static void firstConversionSavesApplicationDateOnLeadAndOpportunity() {
+        Lead lead = newClefLead('convert.date@clef-test.com');
+
+        Test.startTest();
+        LeadConversionService.convertLeadToAccountAndOpportunityMasters(
+            queryForConversion(lead.Id), clefConversionWithDate(lead.Id, 'AGCP-DATE-1', '2026-12-28'), new Map<String, Object>());
+        Test.stopTest();
+
+        Lead converted = [SELECT IsConverted, ConvertedAccountId, Application_Number__c, Application_Date__c FROM Lead WHERE Id = :lead.Id];
+        System.assert(converted.IsConverted, 'The CLeF Lead must be converted');
+        System.assertEquals('AGCP-DATE-1', converted.Application_Number__c, 'The application number must be saved on the Lead');
+        System.assertEquals(Date.newInstance(2026, 12, 28), converted.Application_Date__c, 'The application date must be saved on the Lead');
+        Opportunity opp = [SELECT Application_Number__c, Application_Initiated_Date__c FROM Opportunity
+                           WHERE AccountId = :converted.ConvertedAccountId];
+        System.assertEquals('AGCP-DATE-1', opp.Application_Number__c, 'The Opportunity must keep the payload application number');
+        System.assertEquals(Date.newInstance(2026, 12, 28), opp.Application_Initiated_Date__c,
+            'The payload applicationDate must be saved on the Opportunity');
+    }
+
+    @IsTest
+    static void conversionUsesLeadApplicationDateWhenPayloadHasNone() {
+        Lead lead = newClefLead('convert.leaddate@clef-test.com');
+        lead.Application_Date__c = Date.newInstance(2026, 12, 20);
+        update lead;
+
+        Test.startTest();
+        LeadConversionService.convertLeadToAccountAndOpportunityMasters(
+            queryForConversion(lead.Id), clefConversion(lead.Id, 'AGCP-LEADDATE-1'), new Map<String, Object>());
+        Test.stopTest();
+
+        System.assertEquals(Date.newInstance(2026, 12, 20),
+            [SELECT Application_Initiated_Date__c FROM Opportunity WHERE Application_Number__c = 'AGCP-LEADDATE-1'].Application_Initiated_Date__c,
+            'Without a payload date the Lead Application Date must be used');
+    }
+
+    @IsTest
+    static void alreadyConvertedLeadOpportunitiesGetPayloadDates() {
+        Lead lead = newClefLead('convert.again@clef-test.com');
+        LeadConversionService.convertLeadToAccountAndOpportunityMasters(
+            queryForConversion(lead.Id), clefConversion(lead.Id, 'AGCP-AGAIN-1'), new Map<String, Object>());
+
+        Map<String, Object> secondPayload = clefConversion(lead.Id, 'AGCP-AGAIN-1');
+        secondPayload.put('ProgramsInterestedIn', new List<Object>{
+            new Map<String, Object>{ 'ProgramName' => CLEF_PROGRAMME, 'applicationNumber' => 'AGCP-AGAIN-1', 'applicationDate' => '2026-12-29' },
+            new Map<String, Object>{ 'ProgramName' => 'AGCP', 'applicationNumber' => 'AGCP-AGAIN-2', 'applicationDate' => '2026-12-30' }
+        });
+
+        Test.startTest();
+        LeadConversionService.convertLeadToAccountAndOpportunityMasters(
+            queryForConversion(lead.Id), secondPayload, new Map<String, Object>());
+        Test.stopTest();
+
+        System.assertEquals(Date.newInstance(2026, 12, 29),
+            [SELECT Application_Initiated_Date__c FROM Opportunity WHERE Application_Number__c = 'AGCP-AGAIN-1'].Application_Initiated_Date__c,
+            'A re-sent application number must take the payload date');
+        System.assertEquals(Date.newInstance(2026, 12, 30),
+            [SELECT Application_Initiated_Date__c FROM Opportunity WHERE Application_Number__c = 'AGCP-AGAIN-2'].Application_Initiated_Date__c,
+            'A new Opportunity must take its own payload date');
+    }
+
+    @IsTest
+    static void invalidConversionApplicationDateIsIgnored() {
+        Lead lead = newClefLead('convert.baddate@clef-test.com');
+        lead.Application_Date__c = Date.newInstance(2026, 12, 1);
+        update lead;
+
+        Test.startTest();
+        LeadConversionService.convertLeadToAccountAndOpportunityMasters(
+            queryForConversion(lead.Id), clefConversionWithDate(lead.Id, 'AGCP-BAD-1', 'not-a-date'), new Map<String, Object>());
+        Test.stopTest();
+
+        System.assertEquals(Date.newInstance(2026, 12, 1),
+            [SELECT Application_Date__c FROM Lead WHERE Id = :lead.Id].Application_Date__c,
+            'An invalid date must not change the Lead');
+        System.assertEquals(Date.newInstance(2026, 12, 1),
+            [SELECT Application_Initiated_Date__c FROM Opportunity WHERE Application_Number__c = 'AGCP-BAD-1'].Application_Initiated_Date__c,
+            'An invalid date falls back to the Lead Application Date');
+    }
+
+    @IsTest
+    static void mastersConversionSavesApplicationDate() {
+        Lead lead = new Lead(
+            RecordTypeId = recordTypeId('Lead', MASTERS), FirstName = 'Masters', LastName = 'Date',
+            Email = 'masters.date@clef-test.com', Registration_Number__c = 'MASTERS-DATE-REG', Status = 'Application Initiated'
+        );
+        insert lead;
+        Map<String, Object> payload = clefConversion(lead.Id, 'MASTERS-DATE-1');
+        payload.put('ProgramsInterestedIn', new List<Object>{
+            new Map<String, Object>{ 'ProgramName' => 'Master of Business Administration',
+                'applicationNumber' => 'MASTERS-DATE-1', 'applicationDate' => '2026-12-27' }
+        });
+
+        Test.startTest();
+        LeadConversionService.convertLeadToAccountAndOpportunityMasters(
+            [SELECT Id, RecordTypeId, RecordType.DeveloperName FROM Lead WHERE Id = :lead.Id], payload, new Map<String, Object>());
+        Test.stopTest();
+
+        System.assertEquals(Date.newInstance(2026, 12, 27),
+            [SELECT Application_Initiated_Date__c FROM Opportunity WHERE Application_Number__c = 'MASTERS-DATE-1'].Application_Initiated_Date__c,
+            'Masters Opportunities must also take the payload applicationDate');
+        System.assertEquals(Date.newInstance(2026, 12, 27),
+            [SELECT Application_Date__c FROM Lead WHERE Id = :lead.Id].Application_Date__c,
+            'The Masters Lead must get the payload applicationDate');
+    }
+
+    @IsTest
+    static void applyLeadApplicationDetailsBulk() {
+        String bulkEmailPattern = BULK_EMAIL_PREFIX + '%';
+        Date bulkDate = Date.newInstance(2026, 12, 28);
+        List<Lead> leads = [SELECT Id, Application_Number__c, Application_Date__c FROM Lead WHERE Email LIKE :bulkEmailPattern];
+        System.assertEquals(BULK_SIZE, leads.size(), 'Test setup must provide the bulk CLeF Leads');
+
+        Test.startTest();
+        Integer changed = 0;
+        for (Integer i = 0; i < leads.size(); i++) {
+            Map<String, Object> payload = new Map<String, Object>{
+                'ProgramsInterestedIn' => new List<Object>{
+                    'not a map',
+                    new Map<String, Object>{ 'ProgramName' => CLEF_PROGRAMME, 'applicationNumber' => ' ', 'applicationDate' => 'bad' },
+                    new Map<String, Object>{ 'ProgramName' => CLEF_PROGRAMME, 'applicationNumber' => 'BULK-APP-' + i, 'applicationDate' => '2026-12-28' }
+                }
+            };
+            if (LeadConversionService.applyLeadApplicationDetails(leads[i], payload)) {
+                changed++;
+            }
+        }
+        update leads;
+        Test.stopTest();
+
+        System.assertEquals(BULK_SIZE, changed, 'Every bulk Lead must be changed');
+        System.assertEquals(BULK_SIZE, [SELECT COUNT() FROM Lead WHERE Email LIKE :bulkEmailPattern
+            AND Application_Number__c LIKE 'BULK-APP-%' AND Application_Date__c = :bulkDate],
+            'Blank and invalid items are skipped; the first valid number and date are saved');
+        System.assertEquals(false, LeadConversionService.applyLeadApplicationDetails(leads[0], new Map<String, Object>()),
+            'A payload without ProgramsInterestedIn changes nothing');
     }
 
     // ───────────────────────────── helpers (unit) ─────────────────────────────

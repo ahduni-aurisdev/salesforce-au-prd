@@ -2,6 +2,7 @@
 
 | Type | File | Description |
 |------|------|-------------|
+| Requirements | [req_duplicate-rules-by-department.md](req_duplicate-rules-by-department.md) | Lead duplicate rules (2026-12-30): Masters, PhD, CLeF and Executive Education share `Duplicate_Rule_For_Lead` (Email + Phone + Programme + Year, Block), so a second programme in the same year creates a new Lead. UG keeps `Undergradution_Duplicate_Lead` ("UG Duplicate Lead"). `PHD_Duplicate_Lead` deactivated. Deployed to au-uat and au-prod. |
 | Requirements | [req_ug-school-address-conversion-api.md](req_ug-school-address-conversion-api.md) | UG Class Pursuing / School City / School State from the Auris registration form to the Lead (3 Auris_Form_Mapping records), copied with the Lead address to the new UG Opportunity and Person Account on conversion. Deployed to au-uat 2026-11-30 and au-prod 2026-12-02; waiting for Auris to send the keys. |
 | Requirements | [req_ug-returning-student-admission-year.md](req_ug-returning-student-admission-year.md) | UG returning students: new Lead + Opportunity per admission year, one person Account. Root cause of the 2027 Auris vs Salesforce gap. Deployed to au-uat and au-prod 2026-11-27; awaiting validation; clean-up of 8 students pending. |
 | Requirements | [req_ug-department-aliases.md](req_ug-department-aliases.md) | Accept both UG department names in Auris Lead selection, routing and validation. |
